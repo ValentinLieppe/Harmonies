@@ -3,6 +3,8 @@
 #include <vector>
 #include <string>
 #include <cstddef>
+#include <tuple>
+#include <algorithm>
 
 namespace harmonie {
 
@@ -17,17 +19,25 @@ namespace harmonie {
 
 std::string toString(Couleur couleur);
 
+bool estUneCase(int q, int r, int s);
+
 class Jeton {
 private:
     Couleur couleur_;
     int hauteur_;
 
 public:
-    explicit Jeton(Couleur couleur = Couleur::Gris, int hauteur = 1);
-
-    Couleur getCouleur() const;
-    int getHauteur() const;
-    void setHauteur(int hauteur);
+    explicit Jeton(Couleur couleur = Couleur::Gris, int hauteur = 1) : couleur_(couleur) {
+        if(hauteur!=1) {
+            setHauteur(hauteur);
+        }
+        else {
+            hauteur_ = 1;
+        }
+    };
+    Couleur getCouleur() const { return couleur_; };
+    int getHauteur() const { return hauteur_; };
+    void setHauteur(int hauteur); // à finir !!! Doit vérifier que si hauteur supérieur à 2, ce soit un motif accepté (pas de pierre au dessus des feuilles, ...)
 };
 
 class Case {
@@ -38,16 +48,34 @@ private:
     std::vector<Jeton> pileJetons_;
 
 public:
-    Case(int q = 0, int r = 0, int s = 0);
+    Case(int q = 0, int r = 0, int s = 0) : q_(q), r_(r), s_(s){
+        if(estUneCase(q, r, s)) {
+            q_ = q;
+            r_ = r;
+            s_ = s;
+        }
+        else {
+            throw std::invalid_argument("Coordonnées invalides");
+        }
+    };
 
-    int getQ() const;
-    int getR() const;
-    int getS() const;
-    const std::vector<Jeton>& getPileJetons() const;
+    int getQ() const { return q_; };
+    int getR() const { return r_; };
+    int getS() const { return s_; };
+    
+    const std::vector<Jeton>& getPileJetons() const {
+        return pileJetons_;
+    }
 
-    void ajouterJeton(const Jeton& jeton);
-    bool estVide() const;
-    int hauteurPile() const;
+    void ajouterJeton(const Jeton& jeton) {
+        pileJetons_.push_back(jeton);
+    }
+    bool estVide() const {
+        return pileJetons_.empty();
+    }
+    size_t hauteurPile() const {
+        return pileJetons_.size();
+    }
 };
 
 class CubeAnimal {
@@ -58,7 +86,7 @@ public:
     CubeAnimal();
     explicit CubeAnimal(Case* emplacement);
 
-    Case* getEmplacement() const;
+    Case* getEmplacement() const { return emplacement_; }
     void setEmplacement(Case* emplacement);
     bool estPlace() const;
 };
