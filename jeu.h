@@ -3,8 +3,6 @@
 #include <vector>
 #include <string>
 #include <cstddef>
-#include <tuple>
-#include <algorithm>
 
 namespace harmonie {
 
@@ -19,25 +17,17 @@ namespace harmonie {
 
 std::string toString(Couleur couleur);
 
-bool estUneCase(int q, int r, int s);
-
 class Jeton {
 private:
     Couleur couleur_;
     int hauteur_;
 
 public:
-    explicit Jeton(Couleur couleur = Couleur::Gris, int hauteur = 1) : couleur_(couleur) {
-        if(hauteur!=1) {
-            setHauteur(hauteur);
-        }
-        else {
-            hauteur_ = 1;
-        }
-    };
-    Couleur getCouleur() const { return couleur_; };
-    int getHauteur() const { return hauteur_; };
-    void setHauteur(int hauteur); // à finir !!! Doit vérifier que si hauteur supérieur à 2, ce soit un motif accepté (pas de pierre au dessus des feuilles, ...)
+    explicit Jeton(Couleur couleur = Couleur::Gris, int hauteur = 1);
+
+    Couleur getCouleur() const;
+    int getHauteur() const;
+    void setHauteur(int hauteur);
 };
 
 class Case {
@@ -48,34 +38,16 @@ private:
     std::vector<Jeton> pileJetons_;
 
 public:
-    Case(int q = 0, int r = 0, int s = 0) : q_(q), r_(r), s_(s){
-        if(estUneCase(q, r, s)) {
-            q_ = q;
-            r_ = r;
-            s_ = s;
-        }
-        else {
-            throw std::invalid_argument("Coordonnées invalides");
-        }
-    };
+    Case(int q = 0, int r = 0, int s = 0);
 
-    int getQ() const { return q_; };
-    int getR() const { return r_; };
-    int getS() const { return s_; };
-    
-    const std::vector<Jeton>& getPileJetons() const {
-        return pileJetons_;
-    }
+    int getQ() const;
+    int getR() const;
+    int getS() const;
+    const std::vector<Jeton>& getPileJetons() const;
 
-    void ajouterJeton(const Jeton& jeton) {
-        pileJetons_.push_back(jeton);
-    }
-    bool estVide() const {
-        return pileJetons_.empty();
-    }
-    size_t hauteurPile() const {
-        return pileJetons_.size();
-    }
+    void ajouterJeton(const Jeton& jeton);
+    bool estVide() const;
+    int hauteurPile() const;
 };
 
 class CubeAnimal {
@@ -86,7 +58,7 @@ public:
     CubeAnimal();
     explicit CubeAnimal(Case* emplacement);
 
-    Case* getEmplacement() const { return emplacement_; }
+    Case* getEmplacement() const;
     void setEmplacement(Case* emplacement);
     bool estPlace() const;
 };
@@ -137,10 +109,13 @@ class PlateauCentral {
 private:
     std::vector<GroupeJetons> groupesJetons_;
 
-public:
     PlateauCentral() = default;
     explicit PlateauCentral(const std::vector<GroupeJetons>& groupesJetons);
-
+public:
+    static PlateauCentral& getInstance(){
+        static PlateauCentral* instancePlateau;
+        return instancePlateau;
+    }
     const std::vector<GroupeJetons>& getGroupesJetons() const;
     void ajouterGroupe(const GroupeJetons& groupe);
     std::size_t nombreGroupes() const;
@@ -192,10 +167,13 @@ class PiocheAnimal {
 private:
     std::vector<CarteAnimal> cartesCachees_;
 
-public:
     PiocheAnimal() = default;
     explicit PiocheAnimal(const std::vector<CarteAnimal>& cartesCachees);
-
+public:
+    static PiocheAnimal& getInstance(){
+        static PiocheAnimal* instancePioche;
+        return instancePioche;
+    }
     const std::vector<CarteAnimal>& getCartesCachees() const;
     std::vector<CarteAnimal>& getCartesCachees();
 
@@ -208,12 +186,15 @@ class Sac {
 private:
     std::vector<Jeton> jetons_;
 
-public:
     Sac() = default;
     explicit Sac(const std::vector<Jeton>& jetons);
-
+public:
     const std::vector<Jeton>& getJetons() const;
     std::vector<Jeton>& getJetons();
+    static Sac& getInstance(){
+        static Sac* instanceSac;
+        return instanceSac;
+    }
 
     void ajouterJeton(const Jeton& jeton);
     bool estVide() const;
@@ -253,14 +234,13 @@ private:
     PiocheAnimal piocheAnimaux_;
     std::vector<CarteAnimal> cartesAnimauxVisibles_;
 
-public:
     Jeu() = default;
     Jeu(const std::vector<Joueur>& joueurs,
         const PlateauCentral& plateauCentral,
         const Sac& sac,
         const PiocheAnimal& piocheAnimaux,
         const std::vector<CarteAnimal>& cartesAnimauxVisibles = {});
-
+public:
     const std::vector<Joueur>& getJoueurs() const;
     std::vector<Joueur>& getJoueurs();
     PlateauCentral& getPlateauCentral();
@@ -271,6 +251,10 @@ public:
     const PiocheAnimal& getPiocheAnimaux() const;
     const std::vector<CarteAnimal>& getCartesAnimauxVisibles() const;
     std::vector<CarteAnimal>& getCartesAnimauxVisibles();
+    static Jeu& getInstance(){
+        static Jeu* instanceJeu;
+        return instanceJeu;
+    }
 
     void ajouterJoueur(const Joueur& joueur);
     void ajouterCarteVisible(const CarteAnimal& carte);
