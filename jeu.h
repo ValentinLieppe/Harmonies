@@ -144,22 +144,18 @@ public:
     const Case* trouverCase(int q, int r, int s) const;
 };
 
+
 class CarteAnimal {
 private:
-    std::string nomAnimal_;
+    int emplacementsCubesAnimal_;
     std::vector<int> points_;
     Motif motif_;
     std::vector<CubeAnimal> cubes_;
-    int emplacementsCubesAnimal_;
 
 public:
-    CarteAnimal(    const std::string& nomAnimal,
-                    const std::vector<int>& points,
-                    const Motif& motif = Motif(),
-                    const std::vector<CubeAnimal>& cubes,
-                    int emplacementsCubesAnimal = 0,
-    ) : nomAnimal_(nomAnimal), points_(points), motif_(motif), 
-    cubes_(cubes), emplacementsCubesAnimal_(emplacementsCubesAnimal) {};
+    CarteAnimal(int emplacementsCubesAnimal = 0,
+                const std::vector<int>& points = {},
+                const Motif& motif = Motif());
 
     int getEmplacementsCubesAnimal() const;
     const std::vector<int>& getPoints() const;
@@ -171,6 +167,7 @@ public:
     bool estCompletee() const;
     int nombreCubesPoses() const;
 };
+
 
 class PiocheAnimal {
 private:
@@ -241,7 +238,7 @@ private:
         */
 
 
-    };
+    
     explicit PiocheAnimal(const std::vector<CarteAnimal>& cartesCachees);
 public:
     static PiocheAnimal& getInstance(){
