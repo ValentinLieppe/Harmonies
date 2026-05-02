@@ -19,30 +19,67 @@ bool CubeAnimal::estPlace() const {
 }
 
 //Reste à vérifier les rotations
-bool CubeAnimal::motifrespecté(const PlateauPersonnel& plateau,const Hex& origin) {
-    for (const auto& c : motif_.getCases()) {
+bool CubeAnimal::motifrespecté(const PlateauPersonnel& plateau, const Motif& motif, const Hex& origin) {
+    
+    for (const auto& c : motif.getCases()) {
         int q = origin.q + c.getDq();
         int r = origin.r + c.getDr();
         int s = -q - r;
-
+        
         const Case* cp = plateau.trouverCase(q, r, s);
-
+        
         if (!cp) return false;
-
+        
         const auto& pilePlateau = cp->getPileJetons();
         const auto& pileMotif = c.getPile();
-
+        
         if (pilePlateau.size() != pileMotif.size()) {
             return false;
         }
-
+        
         for (size_t i = 0; i < pileMotif.size(); i++) {
             if (pilePlateau[i].getCouleur() != pileMotif[i]) {
                 return false;
             }
         }
     }
-
     return true;
 }
+
+CaseRelative rotate60(const CaseRelative& c) {
+    int q = c.getDq();
+    int r = c.getDr();
+    int s = c.getDs();
+
+    int nq = -s;
+    int nr = -q;
+
+    return CaseRelative(nq, nr, c.getPile());
 }
+
+Motif rotateMotif60(const Motif& m) {
+    std::vector<CaseRelative> newCases;
+
+    for (const auto& c : m.getCases()) {
+        newCases.push_back(rotate60(c));
+    }
+
+    return Motif(newCases);
+}
+
+bool CubeAnimal::motifrespectétouteorientation(const PlateauPersonnel& plateau,const Hex& origin) {
+    Motif m = motif_;
+
+    for (int i = 0; i < 6; i++) {
+
+        if (motifrespecté(plateau, m, origin)) {
+            return true;
+        }
+
+        m = rotateMotif60(m); // rotation suivante
+    }
+
+    return false;
+}
+}
+

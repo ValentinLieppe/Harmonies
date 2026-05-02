@@ -114,12 +114,11 @@ class CaseRelative {
 private:
     int dq_;
     int dr_;
-    Couleur couleur_;
-    int hauteur_;
     std::vector<Couleur> pile_;
 
 public:
-    CaseRelative(int dq = 0, int dr = 0, Couleur couleur = Couleur::Gris, int hauteur = 1) : dq_(dq), dr_(dr), couleur_(couleur), hauteur_(hauteur) {}
+    CaseRelative(int dq = 0, int dr = 0, const std::vector<Couleur>& pile = {}) : dq_(dq), dr_(dr),
+    pile_(pile) {}
 
     int getDq() const {
         return dq_;
@@ -131,14 +130,6 @@ public:
     
     int getDs() const {
         return -dq_ - dr_;
-    }
-
-    Couleur getCouleur() const {
-        return couleur_;
-    }
-
-    int getHauteur() const {
-        return hauteur_;
     }
     
     const std::vector<Couleur>& getPile() const {
@@ -199,12 +190,13 @@ public:
     Motif getMotif() const { return motif_; }
     Hex getEmplacement() const { return emplacement_; }
     void setEmplacement(Hex emplacement, const PlateauPersonnel& plateau,const Hex& origin) {
-        if(motifrespecté(plateau, origin)) {
+        if(motifrespecté(plateau, motif_, origin)) {
             emplacement_ = emplacement;
         }
     }
     bool estPlace() const;
-    bool motifrespecté(const PlateauPersonnel& plateau, const Hex& origin);
+    bool motifrespecté(const PlateauPersonnel& plateau, const Motif& motif, const Hex& origin);
+    bool motifrespectétouteorientation(const PlateauPersonnel& plateau,const Hex& origin);
 };
 
 
