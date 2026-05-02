@@ -5,6 +5,8 @@
 #include <vector>
 #include <string>
 #include <cstddef>
+#include <fstream>
+#include <sstream>
 
 namespace harmonie {
 
@@ -170,7 +172,31 @@ private:
     std::vector<CarteAnimal> cartes_;
     int taille_max = 32;
 
-    PiocheAnimal() = default;
+    // Initialisation de la pioche avec les 32 cartes du jeu
+    PiocheAnimal() {
+        ifstream fichier("cartes.txt");
+
+        if (!fichier) {
+            throw std::runtime_error("Impossible d'ouvrir le fichier des cartes !");
+        }
+
+        string ligne;
+
+        while(getline(fichier, ligne)) {
+            // Traitement de la ligne pour créer une CarteAnimal
+            // et l'ajouter à la pioche
+            
+            stringstream ss(ligne);
+
+            string animal;
+            string motif;
+            string pointsStr;
+
+            cartes_.push_back(carte);
+        }
+
+
+    };
     explicit PiocheAnimal(const std::vector<CarteAnimal>& cartesCachees);
 public:
     static PiocheAnimal& getInstance(){

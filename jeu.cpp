@@ -15,7 +15,7 @@ bool estUneCase(int q, int r, int s) {
 
 CarteAnimal PiocheAnimal::piocher() {
     if (cartes_.empty()) {
-        throw std::runtime_error("La pioche est vide ! Impossible de piocher une carte.");
+        throw std::out_of_range("La pioche est vide ! Impossible de piocher une carte.");
     }
     // Recuperation du dernier element de la pioche
     CarteAnimal carte = cartes_.back();
