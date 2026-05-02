@@ -146,15 +146,20 @@ public:
 
 class CarteAnimal {
 private:
-    int emplacementsCubesAnimal_;
+    std::string nomAnimal_;
     std::vector<int> points_;
     Motif motif_;
     std::vector<CubeAnimal> cubes_;
+    int emplacementsCubesAnimal_;
 
 public:
-    CarteAnimal(int emplacementsCubesAnimal = 0,
-                const std::vector<int>& points = {},
-                const Motif& motif = Motif());
+    CarteAnimal(    const std::string& nomAnimal,
+                    const std::vector<int>& points,
+                    const Motif& motif = Motif(),
+                    const std::vector<CubeAnimal>& cubes,
+                    int emplacementsCubesAnimal = 0,
+    ) : nomAnimal_(nomAnimal), points_(points), motif_(motif), 
+    cubes_(cubes), emplacementsCubesAnimal_(emplacementsCubesAnimal) {};
 
     int getEmplacementsCubesAnimal() const;
     const std::vector<int>& getPoints() const;
@@ -170,30 +175,70 @@ public:
 class PiocheAnimal {
 private:
     std::vector<CarteAnimal> cartes_;
-    int taille_max = 32;
+    int taille_max_ = 32;
 
     // Initialisation de la pioche avec les 32 cartes du jeu
-    PiocheAnimal() {
-        ifstream fichier("cartes.txt");
+    PiocheAnimal() = default;
+        /*
+        std::ifstream fichier("cartes.txt");
 
         if (!fichier) {
             throw std::runtime_error("Impossible d'ouvrir le fichier des cartes !");
         }
 
-        string ligne;
+        std::string ligne;
 
         while(getline(fichier, ligne)) {
             // Traitement de la ligne pour créer une CarteAnimal
             // et l'ajouter à la pioche
             
-            stringstream ss(ligne);
+            std::stringstream ss(ligne);
 
-            string animal;
-            string motif;
-            string pointsStr;
+            std::string nom_animal;
+            std::string str_points;
+            std::string str_motifs;
+            std::string str_cubes;
+            std::string str_emplacements;
 
-            cartes_.push_back(carte);
+            getline(ss, nom_animal, ';');
+            getline(ss, str_points, ';');
+            getline(ss, str_motifs, ';');  
+            getline(ss, str_cubes, ';');
+
+            // Traitement des points
+            std::vector<int> points;
+            std::stringstream ss(str_points);
+            std::string temp;
+            while (getline(ss, temp, ',')) {
+                points.push_back(std::stoi(temp));
+            }
+
+            // Traitement du motif
+            Motif motif;
+            std::stringstream ss(str_motifs);
+            std::string temp;
+            while (getline(ss, temp, ',')) {
+                std::stringstream ss_case(temp);
+                std::string str_dq, str_dr, str_couleur, str_hauteur;
+                getline(ss_case, str_dq, ':');
+                getline(ss_case, str_dr, ':');
+                getline(ss_case, str_couleur, ':');
+                getline(ss_case, str_hauteur, ':');
+
+                int dq = std::stoi(str_dq);
+                int dr = std::stoi(str_dr);
+                Couleur couleur = static_cast<Couleur>(std::stoi(str_couleur));
+                int hauteur = std::stoi(str_hauteur);
+
+                motif.ajouterCaseRelative(CaseRelative(dq, dr, couleur, hauteur));
+            }
+
+            // Traitement des cubes
+            
+
+            cartes_.push_back(CarteAnimal(nom_animal, points, motif, cubes, 0));
         }
+        */
 
 
     };
