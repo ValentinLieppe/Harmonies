@@ -166,7 +166,8 @@ public:
 
 class PiocheAnimal {
 private:
-    std::vector<CarteAnimal> cartesCachees_;
+    std::vector<CarteAnimal> cartes_;
+    int taille_max = 32;
 
     PiocheAnimal() = default;
     explicit PiocheAnimal(const std::vector<CarteAnimal>& cartesCachees);
