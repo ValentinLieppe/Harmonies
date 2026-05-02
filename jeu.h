@@ -1,5 +1,6 @@
 #ifndef JEU_H
 #define JEU_H
+#include <algorithm>
 #include <vector>
 #include <string>
 #include <cstddef>
