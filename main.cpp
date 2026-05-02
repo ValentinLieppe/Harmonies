@@ -4,6 +4,6 @@
 using namespace harmonie;
 
 int main() {
-    Jeu jeu;
+    Jeu::getInstance();
     return 0;
 }

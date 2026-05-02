@@ -113,7 +113,7 @@ private:
     explicit PlateauCentral(const std::vector<GroupeJetons>& groupesJetons);
 public:
     static PlateauCentral& getInstance(){
-        static PlateauCentral* instancePlateau;
+        static PlateauCentral instancePlateau;
         return instancePlateau;
     }
     const std::vector<GroupeJetons>& getGroupesJetons() const;
@@ -171,7 +171,7 @@ private:
     explicit PiocheAnimal(const std::vector<CarteAnimal>& cartesCachees);
 public:
     static PiocheAnimal& getInstance(){
-        static PiocheAnimal* instancePioche;
+        static PiocheAnimal instancePioche;
         return instancePioche;
     }
     const std::vector<CarteAnimal>& getCartesCachees() const;
@@ -192,7 +192,7 @@ public:
     const std::vector<Jeton>& getJetons() const;
     std::vector<Jeton>& getJetons();
     static Sac& getInstance(){
-        static Sac* instanceSac;
+        static Sac instanceSac;
         return instanceSac;
     }
 
@@ -229,12 +229,14 @@ public:
 class Jeu {
 private:
     std::vector<Joueur> joueurs_;
-    PlateauCentral plateauCentral_;
-    Sac sac_;
-    PiocheAnimal piocheAnimaux_;
+    PlateauCentral& plateauCentral_;
+    Sac& sac_;
+    PiocheAnimal& piocheAnimaux_;
     std::vector<CarteAnimal> cartesAnimauxVisibles_;
 
-    Jeu() = default;
+    Jeu() : sac_(Sac::getInstance()),
+    piocheAnimaux_(PiocheAnimal::getInstance()),
+    plateauCentral_(PlateauCentral::getInstance()) {};
     Jeu(const std::vector<Joueur>& joueurs,
         const PlateauCentral& plateauCentral,
         const Sac& sac,
@@ -252,7 +254,7 @@ public:
     const std::vector<CarteAnimal>& getCartesAnimauxVisibles() const;
     std::vector<CarteAnimal>& getCartesAnimauxVisibles();
     static Jeu& getInstance(){
-        static Jeu* instanceJeu;
+        static Jeu instanceJeu;
         return instanceJeu;
     }
 
