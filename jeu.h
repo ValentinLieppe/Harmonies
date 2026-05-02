@@ -1,6 +1,7 @@
 #ifndef JEU_H
 #define JEU_H
 #include <algorithm>
+#include <stdexcept>
 #include <vector>
 #include <string>
 #include <cstddef>
@@ -176,8 +177,8 @@ public:
         static PiocheAnimal instancePioche;
         return instancePioche;
     }
-    const std::vector<CarteAnimal>& getCartesCachees() const;
-    std::vector<CarteAnimal>& getCartesCachees();
+    const std::vector<CarteAnimal>& getCartes() const;
+    std::vector<CarteAnimal>& getCartes();
 
     void ajouterCarte(const CarteAnimal& carte);
     bool estVide() const;
