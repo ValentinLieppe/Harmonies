@@ -12,4 +12,5 @@ bool estUneCase(int q, int r, int s) {
     return std::find(coords.begin(), coords.end(),
                      std::make_tuple(q,r,s)) != coords.end();
 }
+
 }
