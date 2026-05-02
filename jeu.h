@@ -147,6 +147,7 @@ public:
 
 class CarteAnimal {
 private:
+    std::string nomAnimal_;
     int emplacementsCubesAnimal_;
     std::vector<int> points_;
     Motif motif_;
