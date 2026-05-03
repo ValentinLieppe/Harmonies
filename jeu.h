@@ -1,6 +1,8 @@
 #ifndef JEU_H
 #define JEU_H
 
+#include <iostream>
+#include <unordered_set>
 #include <vector>
 
 #include "joueur.h"
@@ -52,7 +54,11 @@ public:
     std::vector<CarteAnimal>& getCartesAnimauxVisibles();
 
     void ajouterJoueur(const Joueur& joueur);
+    size_t getNombreJoueurs() const;
     void ajouterCarteVisible(const CarteAnimal& carte);
+
+    void initialisationDesJoueurs();
+    void ordreJoueurs()
 };
 
 
