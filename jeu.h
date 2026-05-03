@@ -71,16 +71,12 @@ class CaseRelative {
 private:
     int dq_;
     int dr_;
-    Couleur couleur_;
-    int hauteur_;
 
 public:
-    CaseRelative(int dq = 0, int dr = 0, Couleur couleur = Couleur::Gris, int hauteur = 1);
+    CaseRelative(int dq = 0, int dr = 0);
 
     int getDq() const;
     int getDr() const;
-    Couleur getCouleur() const;
-    int getHauteur() const;
 };
 
 class Motif {
@@ -173,73 +169,8 @@ public:
 class PiocheAnimal {
 private:
     std::vector<CarteAnimal> cartes_;
-    int taille_max_ = 32;
 
-    // Initialisation de la pioche avec les 32 cartes du jeu
-    PiocheAnimal() = default;
-        /*
-        std::ifstream fichier("cartes.txt");
-
-        if (!fichier) {
-            throw std::runtime_error("Impossible d'ouvrir le fichier des cartes !");
-        }
-
-        std::string ligne;
-
-        while(getline(fichier, ligne)) {
-            // Traitement de la ligne pour créer une CarteAnimal
-            // et l'ajouter à la pioche
-            
-            std::stringstream ss(ligne);
-
-            std::string nom_animal;
-            std::string str_points;
-            std::string str_motifs;
-            std::string str_cubes;
-            std::string str_emplacements;
-
-            getline(ss, nom_animal, ';');
-            getline(ss, str_points, ';');
-            getline(ss, str_motifs, ';');  
-            getline(ss, str_cubes, ';');
-
-            // Traitement des points
-            std::vector<int> points;
-            std::stringstream ss(str_points);
-            std::string temp;
-            while (getline(ss, temp, ',')) {
-                points.push_back(std::stoi(temp));
-            }
-
-            // Traitement du motif
-            Motif motif;
-            std::stringstream ss(str_motifs);
-            std::string temp;
-            while (getline(ss, temp, ',')) {
-                std::stringstream ss_case(temp);
-                std::string str_dq, str_dr, str_couleur, str_hauteur;
-                getline(ss_case, str_dq, ':');
-                getline(ss_case, str_dr, ':');
-                getline(ss_case, str_couleur, ':');
-                getline(ss_case, str_hauteur, ':');
-
-                int dq = std::stoi(str_dq);
-                int dr = std::stoi(str_dr);
-                Couleur couleur = static_cast<Couleur>(std::stoi(str_couleur));
-                int hauteur = std::stoi(str_hauteur);
-
-                motif.ajouterCaseRelative(CaseRelative(dq, dr, couleur, hauteur));
-            }
-
-            // Traitement des cubes
-            
-
-            cartes_.push_back(CarteAnimal(nom_animal, points, motif, cubes, 0));
-        }
-        */
-
-
-    
+    PiocheAnimal() = default;    
     explicit PiocheAnimal(const std::vector<CarteAnimal>& cartesCachees);
 public:
     static PiocheAnimal& getInstance(){
