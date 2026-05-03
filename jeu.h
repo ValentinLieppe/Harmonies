@@ -3,11 +3,11 @@
 
 #include <vector>
 
-#include "Joueur.h"
-#include "PlateauCentral.h"
-#include "Sac.h"
-#include "PiocheAnimal.h"
-#include "CarteAnimal.h"
+#include "joueur.h"
+#include "plateau_central.h"
+#include "sac.h"
+//#include "pioche_animal.h"
+//#include "carte_animal.h"
 
 
 class Jeu {
