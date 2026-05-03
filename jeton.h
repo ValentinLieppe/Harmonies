@@ -1,6 +1,8 @@
 #ifndef JETON_H
 #define JETON_H
 
+#include <vector>
+
 enum class Couleur {
     Gris,   // 0
     Bleu,   // 1
@@ -12,7 +14,7 @@ enum class Couleur {
 
 class Jeton {
 private:
-    Couleur couleur_;
+    Couleur couleur_;   // Couleur du jeton
 
 public: 
     // Constructeur de la classe Jeton
@@ -25,6 +27,28 @@ public:
     Couleur getCouleur() const {
         return couleur_;
     };
+};
+
+class GroupeJetons {
+private:
+    std::vector<Jeton> jetons_; // Ensemble de jetons dans le groupe
+
+public:
+    // Constructeur de la classe GroupeJetons
+    GroupeJetons() = default;
+    explicit GroupeJetons(const std::vector<Jeton>& jetons) : jetons_(jetons) {};
+
+    // Destructeur de la classe GroupeJetons
+    ~GroupeJetons() = default;
+
+    // Getter de la classe GroupeJetons
+    const std::vector<Jeton>& getJetons() const {
+        return jetons_;
+    }
+
+    void ajouterJeton(const Jeton& jeton);
+    bool estVide() const;
+    size_t nombreJetons() const;
 };
 
 #endif  // JETON_H
