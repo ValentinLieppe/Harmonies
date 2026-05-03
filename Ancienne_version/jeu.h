@@ -1,9 +1,12 @@
 #ifndef JEU_H
 #define JEU_H
 #include <algorithm>
+#include <stdexcept>
 #include <vector>
 #include <string>
 #include <cstddef>
+#include <fstream>
+#include <sstream>
 
 namespace harmonie {
 
@@ -68,16 +71,12 @@ class CaseRelative {
 private:
     int dq_;
     int dr_;
-    Couleur couleur_;
-    int hauteur_;
 
 public:
-    CaseRelative(int dq = 0, int dr = 0, Couleur couleur = Couleur::Gris, int hauteur = 1);
+    CaseRelative(int dq = 0, int dr = 0);
 
     int getDq() const;
     int getDr() const;
-    Couleur getCouleur() const;
-    int getHauteur() const;
 };
 
 class Motif {
@@ -141,8 +140,10 @@ public:
     const Case* trouverCase(int q, int r, int s) const;
 };
 
+
 class CarteAnimal {
 private:
+    std::string nomAnimal_;
     int emplacementsCubesAnimal_;
     std::vector<int> points_;
     Motif motif_;
@@ -164,19 +165,20 @@ public:
     int nombreCubesPoses() const;
 };
 
+
 class PiocheAnimal {
 private:
-    std::vector<CarteAnimal> cartesCachees_;
+    std::vector<CarteAnimal> cartes_;
 
-    PiocheAnimal() = default;
+    PiocheAnimal() = default;    
     explicit PiocheAnimal(const std::vector<CarteAnimal>& cartesCachees);
 public:
     static PiocheAnimal& getInstance(){
         static PiocheAnimal instancePioche;
         return instancePioche;
     }
-    const std::vector<CarteAnimal>& getCartesCachees() const;
-    std::vector<CarteAnimal>& getCartesCachees();
+    const std::vector<CarteAnimal>& getCartes() const;
+    std::vector<CarteAnimal>& getCartes();
 
     void ajouterCarte(const CarteAnimal& carte);
     bool estVide() const;
