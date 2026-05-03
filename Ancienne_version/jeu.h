@@ -7,6 +7,8 @@
 #include <cstddef>
 #include <fstream>
 #include <sstream>
+#include <tuple>
+#include <map>
 
 namespace harmonie {
 
@@ -27,11 +29,42 @@ private:
     int hauteur_;
 
 public:
-    explicit Jeton(Couleur couleur = Couleur::Gris, int hauteur = 1);
+    explicit Jeton(Couleur couleur = Couleur::Gris, int hauteur = 1) : couleur_(couleur) {
+        if(hauteur!=1) {
+            setHauteur(hauteur);
+        }
+        else {
+            hauteur_ = 1;
+        }
+    };
 
-    Couleur getCouleur() const;
-    int getHauteur() const;
-    void setHauteur(int hauteur);
+    Couleur getCouleur() const { return couleur_; };
+    int getHauteur() const { return hauteur_; };
+    void setHauteur(int hauteur); // à finir !!! Doit vérifier que si hauteur supérieur à 2, ce soit un motif accepté (pas de pierre au dessus des feuilles, ...)
+};
+
+struct Hex {
+    int q, r, s;
+
+    Hex(int q_=0, int r_=0, int s_=0) : q(q_), r(r_), s(s_) {
+        if (q + r + s != 0) {
+            throw std::invalid_argument("Hex invalide");
+        }
+    }
+
+    bool operator<(const Hex& other) const {
+        if (q != other.q) return q < other.q;
+        if (r != other.r) return r < other.r;
+        return s < other.s;
+    }
+
+    Hex operator+(const Hex& other) const {
+        return Hex(q + other.q, r + other.r, s + other.s);
+    }
+    
+    bool operator==(const Hex& other) const {
+        return q==other.q && r==other.r && s==other.s;
+    }
 };
 
 class Case {
@@ -42,41 +75,92 @@ private:
     std::vector<Jeton> pileJetons_;
 
 public:
-    Case(int q = 0, int r = 0, int s = 0);
+    Case(int q = 0, int r = 0, int s = 0) : q_(q), r_(r), s_(s){
+        if(estUneCase(q, r, s)) {
+            q_ = q;
+            r_ = r;
+            s_ = s;
+        }
+        else {
+            throw std::invalid_argument("Coordonnées invalides");
+        }
+    };
 
-    int getQ() const;
-    int getR() const;
-    int getS() const;
-    const std::vector<Jeton>& getPileJetons() const;
+    int getQ() const { return q_; };
+    int getR() const { return r_; };
+    int getS() const { return s_; };
 
-    void ajouterJeton(const Jeton& jeton);
-    bool estVide() const;
-    int hauteurPile() const;
+    Hex getPosition() const {
+            return Hex(q_, r_, s_);
+    }
+
+    const std::vector<Jeton>& getPileJetons() const {
+        return pileJetons_;
+    }
+
+    void ajouterJeton(const Jeton& jeton) {
+        pileJetons_.push_back(jeton);
+    }
+
+    bool estVide() const {
+        return pileJetons_.empty();
+    }
+
+    size_t hauteurPile() const {
+        return pileJetons_.size();
+    }
+
+    Case operator+(const Case& other) const {
+            return Case(q_ + other.q_, r_ + other.r_, s_ + other.s_); // ajoute les coordonnées pas le reste
+    }
 };
 
 class CubeAnimal {
 private:
-    Case* emplacement_;
+    Hex emplacement_;
+    Motif motif_;
 
 public:
     CubeAnimal();
-    explicit CubeAnimal(Case* emplacement);
-
-    Case* getEmplacement() const;
-    void setEmplacement(Case* emplacement);
+    explicit CubeAnimal(const Hex& emplacement = Hex(-5,-5,-5)); // -5;-5;-5 est un emplacement qui n'existe pas, c'est juste pour indiquer que le cube n'est pas placé
+    
+    Motif getMotif() const { return motif_; }
+    Hex getEmplacement() const { return emplacement_; }
+    void setEmplacement(Hex emplacement, const PlateauPersonnel& plateau,const Hex& origin) {
+        if(motifrespecté(plateau, motif_, origin)) {
+            emplacement_ = emplacement;
+        }
+    }
     bool estPlace() const;
+    bool motifrespecté(const PlateauPersonnel& plateau, const Motif& motif, const Hex& origin);
+    bool motifrespectétouteorientation(const PlateauPersonnel& plateau,const Hex& origin);
 };
 
 class CaseRelative {
 private:
     int dq_;
     int dr_;
+    std::vector<Couleur> pile_;
 
 public:
-    CaseRelative(int dq = 0, int dr = 0);
+    CaseRelative(int dq = 0, int dr = 0, const std::vector<Couleur>& pile = {}) : dq_(dq), dr_(dr),
+    pile_(pile) {}
 
-    int getDq() const;
-    int getDr() const;
+    int getDq() const {
+        return dq_;
+    }
+
+    int getDr() const {
+        return dr_;
+    }
+    
+    int getDs() const {
+        return -dq_ - dr_;
+    }
+
+    const std::vector<Couleur>& getPile() const {
+        return pile_;
+    }
 };
 
 class Motif {
@@ -85,12 +169,21 @@ private:
 
 public:
     Motif() = default;
-    explicit Motif(const std::vector<CaseRelative>& cases);
+    explicit Motif(const std::vector<CaseRelative>& cases) : cases_(cases) {}
 
-    const std::vector<CaseRelative>& getCases() const;
-    void ajouterCaseRelative(const CaseRelative& c);
-    bool estVide() const;
+    const std::vector<CaseRelative>& getCases() const {
+        return cases_;
+    }
+    
+    void ajouterCaseRelative(const CaseRelative& c) {
+        cases_.push_back(c);
+    }
+
+    bool estVide() const {
+        return cases_.empty();
+    }
 };
+
 
 class GroupeJetons {
 private:
@@ -123,27 +216,28 @@ public:
 
 class PlateauPersonnel {
 private:
-    int largeur_;
-    int hauteur_;
-    std::vector<Case> cases_;
-
+    std::map<Hex, Case> cases_;
 public:
-    PlateauPersonnel(int largeur = 0, int hauteur = 0);
+    PlateauPersonnel() = default;
 
-    int getLargeur() const;
-    int getHauteur() const;
-    const std::vector<Case>& getCases() const;
-    std::vector<Case>& getCases();
+    void ajouterCase(const Case& c) {
+        cases_[c.getPosition()] = c;
+    }
 
-    void ajouterCase(const Case& c);
-    Case* trouverCase(int q, int r, int s);
-    const Case* trouverCase(int q, int r, int s) const;
+    const Case* trouverCase(int q, int r, int s) const {
+        auto it = cases_.find(Hex(q,r,s));
+        if (it == cases_.end()) return nullptr;
+        return &it->second;
+    }
+
+    const std::map<Hex, Case>& getCases() const {
+        return cases_;
+    }
 };
 
 
 class CarteAnimal {
 private:
-    std::string nomAnimal_;
     int emplacementsCubesAnimal_;
     std::vector<int> points_;
     Motif motif_;
