@@ -1,10 +1,5 @@
-#include <iostream>
-#include "jeu.h"
-
-using namespace harmonie;
+#include "jeton.h"
 
 int main() {
-    Jeu jeu;
-
     return 0;
 }
