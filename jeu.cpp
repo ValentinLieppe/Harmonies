@@ -1,4 +1,4 @@
-#include "Jeu.h"
+#include "jeu.h"
 
 void Jeu::initialiser(const std::vector<Joueur>& joueurs,
                       const std::vector<CarteAnimal>& cartesAnimauxVisibles) {

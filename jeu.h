@@ -12,10 +12,10 @@
 
 class Jeu {
 private:
-    std::vector<Joueur> joueurs_;
-    PlateauCentral& plateauCentral_;
-    Sac& sac_;
-    PiocheAnimal& piocheAnimaux_;
+    std::vector<Joueur> joueurs_;       // vector va contenir l'ensemble des joueurs
+    PlateauCentral& plateauCentral_;    // référence au plateau central
+    Sac& sac_;                          // référence au sac de jetons    
+    PiocheAnimal& piocheAnimaux_;       // référence à la pioche de cartes animal
     std::vector<CarteAnimal> cartesAnimauxVisibles_;
 
     Jeu()
@@ -35,6 +35,7 @@ public:
     void initialiser(const std::vector<Joueur>& joueurs,
                      const std::vector<CarteAnimal>& cartesAnimauxVisibles = {});
 
+    // Getters relatifs a la classe Jeu
     const std::vector<Joueur>& getJoueurs() const;
     std::vector<Joueur>& getJoueurs();
 
