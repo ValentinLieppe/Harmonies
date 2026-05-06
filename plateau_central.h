@@ -3,7 +3,7 @@
 
 #include <vector>
 #include <cstddef>
-#include "groupe_jetons.h"
+#include "jeton.h"
 
 class PlateauCentral {
 private:

@@ -1,4 +1,5 @@
 #include "jeu.h"
+#include <unordered_set>
 
 void Jeu::initialiser(const std::vector<Joueur>& joueurs,
                       const std::vector<CarteAnimal>& cartesAnimauxVisibles) {
@@ -60,30 +61,28 @@ size_t Jeu::getNombreJoueurs() const {
 
 void Jeu::initialisationDesJoueurs() {
     std::string nom;
-
     std::cout << "Je vous prie d'entrer le nom des joueurs de gauche vers la droite. (4 joueurs maximum)" << std::endl;
-
-    // Recuperation des noms des joueurs
-    while(this->getNombreJoueurs() < 4) {
+    joueurs_.clear();
+    while (this->getNombreJoueurs() < 4) {
         std::cout << "Entrez le nom du joueur " << this->getNombreJoueurs() + 1 << " : ";
         std::cin >> nom;
-
+        
         // Ajout du joueur à la liste des joueurs
         joueurs_.push_back(Joueur(nom));
     }
-
-    // Verification que les joueurs n'ont pas le même nom
-    unordered_set<int> seen;
-    for (const auto& element : v) {
-        if (seen.count(element) > 0) {
-            return true;
+    // Vérification que les joueurs n'ont pas le même nom
+    std::unordered_set<std::string> seen;
+    for (const auto& joueur : joueurs_) {
+        if (!seen.insert(joueur.getNom()).second) {
+            std::cout << "Deux joueurs ne peuvent pas avoir le même nom. Recommencez l'inscription." << std::endl;
+            initialisationDesJoueurs();
+            return;
         }
-        seen.insert(element);
     }
 }
 
 void Jeu::ordreJoueurs() {
-    // cette fonction va permettre de déterminer l'ordre des joueurs en fonction de la question suivante : 
+    // cette fonction va permettre de déterminer l'ordre des joueurs en fonction de la question suivante :
     // "Qui est le dernier d'entre vous à avoir vu un beau paysage ?"
     // et reordonne le vector ordre pour avoir les joueurs dans le bon ordre de jeu
     std::cout << "Qui est le dernier d'entre vous à avoir vu un beau paysage ? (Entrez le nom du joueur) : ";
@@ -97,8 +96,4 @@ void Jeu::ordreJoueurs() {
             indice = i;
         }
     }
-
-
-
-
 }

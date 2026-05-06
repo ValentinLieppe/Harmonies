@@ -8,8 +8,8 @@
 #include "joueur.h"
 #include "plateau_central.h"
 #include "sac.h"
-//#include "pioche_animal.h"
-//#include "carte_animal.h"
+#include "pioche_animal.h"
+#include "carte_animal.h"
 
 
 class Jeu {
@@ -58,7 +58,7 @@ public:
     void ajouterCarteVisible(const CarteAnimal& carte);
 
     void initialisationDesJoueurs();
-    void ordreJoueurs()
+    void ordreJoueurs();
 };
 
 
