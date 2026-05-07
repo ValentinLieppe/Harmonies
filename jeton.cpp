@@ -11,3 +11,30 @@ bool GroupeJetons::estVide() const {
 size_t GroupeJetons::nombreJetons() const {
         return jetons_.size();
 }
+
+std::ostream& operator<<(std::ostream& os, const Jeton& jeton) {
+    switch (jeton.getCouleur()) {
+        case Couleur::Gris:
+            os << "Gris";
+            break;
+        case Couleur::Bleu:
+            os << "Bleu";
+            break;
+        case Couleur::Marron:
+            os << "Marron";
+            break;
+        case Couleur::Vert:
+            os << "Vert";
+            break;
+        case Couleur::Jaune:
+            os << "Jaune";
+            break;
+        case Couleur::Rouge:
+            os << "Rouge";
+            break;
+        default:
+            os << "Inconnu";
+            break;
+    }
+    return os;
+}

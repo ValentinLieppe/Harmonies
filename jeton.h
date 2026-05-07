@@ -2,6 +2,7 @@
 #define JETON_H
 
 #include <vector>
+#include <iostream>
 
 enum class Couleur {
     Gris,   // 0
@@ -50,5 +51,7 @@ public:
     bool estVide() const;
     size_t nombreJetons() const;
 };
+
+std::ostream& operator<<(std::ostream& os, const Jeton& jeton);
 
 #endif  // JETON_H

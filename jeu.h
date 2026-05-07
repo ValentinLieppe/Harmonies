@@ -59,7 +59,10 @@ public:
 
     void initialisationDesJoueurs();
     void ordreJoueurs();
+    
+    void jouerTour(Joueur& joueur);
 };
+
 
 
 #endif

@@ -18,16 +18,21 @@ public:
         static PiocheAnimal instance;
         return instance;
     }
+    
     std::vector<CarteAnimal>& getCartes() { return cartesCachees_; }
+    
     void ajouterCarte(const CarteAnimal& carte) { cartesCachees_.push_back(carte); }
+    
     bool estVide() const { return cartesCachees_.empty(); }
+    
     CarteAnimal piocher() {
-        if (!cartesCachees_.empty()) {
-            CarteAnimal c = cartesCachees_.back();
-            cartesCachees_.pop_back();
-            return c;
+        if (cartesCachees_.empty()) {
+            throw std::runtime_error("Pioche vide : impossible de piocher une carte");
         }
-        return CarteAnimal();
+
+        CarteAnimal c = cartesCachees_.back();
+        cartesCachees_.pop_back();
+        return c;
     }
 };
 

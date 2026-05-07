@@ -66,9 +66,8 @@ void Jeu::initialisationDesJoueurs() {
     while (this->getNombreJoueurs() < 4) {
         std::cout << "Entrez le nom du joueur " << this->getNombreJoueurs() + 1 << " : ";
         std::cin >> nom;
-        
         // Ajout du joueur à la liste des joueurs
-        joueurs_.push_back(Joueur(nom));
+        joueurs_.push_back(Joueur(nom, PlateauPersonnel()));
     }
     // Vérification que les joueurs n'ont pas le même nom
     std::unordered_set<std::string> seen;
@@ -95,5 +94,90 @@ void Jeu::ordreJoueurs() {
         if (this->getJoueurs()[i].getNom() == nom) {
             indice = i;
         }
+    }
+}
+
+void Jeu::jouerTour(Joueur& joueur) {
+    
+    std::cout << "\n===== Tour de " << joueur.getNom() << " =====\n";
+    
+    // affichage plateau central
+    std::cout << "\nGroupes disponibles :\n";
+    
+    const auto& groupes = plateauCentral_.getGroupesJetons();
+    
+    for (size_t i = 0; i < groupes.size(); ++i) {
+        std::cout << i << " : ";
+        
+        for (const auto& jeton : groupes[i].getJetons()) {
+            std::cout << jeton << " ";
+        }
+        
+        std::cout << "\n";
+    }
+    
+    // joueur choisit un groupe de jeton à piocher (action obligatoire)
+    
+    int choixGroupe;
+    
+    do {
+        std::cout << "\nChoisissez un groupe de jetons : ";
+        std::cin >> choixGroupe;
+    }
+    while (choixGroupe < 0 || choixGroupe >= groupes.size());
+    
+    GroupeJetons groupeChoisi = groupes[choixGroupe];
+    
+    // joueur place les jetons
+    
+    for (const auto& jeton : groupeChoisi.getJetons()) {
+        
+        int q, r, s;
+        
+        std::cout << "\nPlacement du jeton ";
+        
+        std::cout << jeton << "\n";
+        
+        std::cout << "Coord q r s : ";
+        std::cin >> q >> r >> s;
+        
+        Hex position(q, r, s);
+        
+        const Case* c = joueur.getPlateau().trouverCase(q, r, s);
+        
+        if (c == nullptr) {
+            
+            Case nouvelleCase;
+            nouvelleCase.ajouterJeton(jeton);
+            
+            PlateauPersonnel& plateau =
+            const_cast<PlateauPersonnel&>(joueur.getPlateau());
+            
+            plateau.ajouterCase(nouvelleCase);
+            
+        } else {
+            
+            PlateauPersonnel& plateau =
+            const_cast<PlateauPersonnel&>(joueur.getPlateau());
+            
+            Case* caseModifiable =
+            const_cast<Case*>(plateau.trouverCase(q, r, s));
+            
+            caseModifiable->ajouterJeton(jeton);
+        }
+        
+        // Faudra ajouter la vérification que les jetons sont placés "correctement" => pas de troncs au dessus d'une feuille etccc
+        
+        // A finir : action facultative : piocher une carte animale et éventuellement poser des cubes
+        
+        
+        plateauCentral_.getGroupesJetons().erase(plateauCentral_.getGroupesJetons().begin() + choixGroupe);
+        
+        if (!sac_.estVide()) {
+            plateauCentral_.ajouterGroupe(sac_.piocher());
+        }
+        
+        std::cout << "\nFin du tour de "
+        << joueur.getNom() << "\n";
     }
 }

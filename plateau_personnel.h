@@ -14,7 +14,26 @@ class PlateauPersonnel {
 private:
     std::map<Hex, Case> cases_;
 public:
-    PlateauPersonnel() = default;
+    PlateauPersonnel() {
+
+        std::vector<std::tuple<int,int,int>> coords = {
+            {-2,-1,3}, {-2,0,2}, {-2,1,1}, {-2,2,0}, {-2,3,-1},
+            {-1,-1,2}, {-1,0,1}, {-1,1,0}, {-1,2,-1},
+            {0,-2,2}, {0,-1,1}, {0,0,0}, {0,1,-1}, {0,2,-2},
+            {1,-2,1}, {1,-1,0}, {1,0,-1}, {1,1,-2},
+            {2,-3,1}, {2,-2,0}, {2,-1,-1}, {2,0,-2}, {2,1,-3}
+        };
+
+        for (const auto& [q, r, s] : coords) {
+
+            Hex hex(q, r, s);
+
+            cases_.insert({
+                hex,
+                Case(q, r, s)
+            });
+        }
+    }
 
     void ajouterCase(const Case& c) {
         cases_[c.getPosition()] = c;
