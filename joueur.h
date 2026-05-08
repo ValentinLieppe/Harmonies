@@ -4,6 +4,7 @@
 
 #include "plateau_personnel.h"
 #include "carte_animal.h"
+#include <algorithm>
 
 class Joueur {
 private:
