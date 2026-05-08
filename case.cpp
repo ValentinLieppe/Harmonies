@@ -5,7 +5,11 @@
 //  Created by Valentin Lieppe on 06/05/2026.
 //
 
+#include "case.h"
 #include <iostream>
+#include <vector>
+#include <tuple>
+#include <algorithm>
 
 bool estUneCase(int q, int r, int s) {
     std::vector<std::tuple<int,int,int>> coords = {
