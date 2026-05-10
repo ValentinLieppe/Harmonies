@@ -110,6 +110,8 @@ void Jeu::ordreJoueurs() {
             indice = i;
         }
     }
+
+    std::rotate(joueurs_.begin(), joueurs_.begin() + indice, joueurs_.end());
 }
 
 void Jeu::jouerTour(Joueur& joueur) {
