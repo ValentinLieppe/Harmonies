@@ -60,10 +60,24 @@ size_t Jeu::getNombreJoueurs() const {
 }
 
 void Jeu::initialisationDesJoueurs() {
+    /* Cette méthode demande le nombre de joueurs, et ensuite demande leur nom.*/
+
+    // Demande du nombre de joueurs
+    size_t nombre_joueurs_voulus = 0;
+    std::cout << "Combien de joueurs vont participer ? (1 à 4) : ";
+    std::cin >> nombre_joueurs_voulus;
+    if (nombre_joueurs_voulus < 1 || nombre_joueurs_voulus > 4) {
+        std::cout << "Nombre de joueurs invalide. Veuillez entrer un nombre entre 1 et 4." << std::endl;
+        initialisationDesJoueurs();
+        return;
+    }
+
+    // Demande des noms des joueurs
     std::string nom;
     std::cout << "Je vous prie d'entrer le nom des joueurs de gauche vers la droite. (4 joueurs maximum)" << std::endl;
     joueurs_.clear();
-    while (this->getNombreJoueurs() < 4) {
+
+    while (ajoutJoueur == true && this->getNombreJoueurs() < 4) {
         std::cout << "Entrez le nom du joueur " << this->getNombreJoueurs() + 1 << " : ";
         std::cin >> nom;
         // Ajout du joueur à la liste des joueurs
