@@ -12,13 +12,15 @@ private:
     std::vector<Couleur> pile_;
 public:
     CaseRelative(int dq = 0, int dr = 0, int ds = 0, const std::vector<Couleur>& pile = {}) : dq_(dq), dr_(dr), ds_(ds), pile_(pile) {} ;
-    CaseRelative(const std::string& str) {
-        if (str[0] == '(') {
+    CaseRelative(const std::string& chaine) {
+
+        // ===== RECUPERATION DES COORDONNES =====
+        if (chaine[0] == '(') {
             std::string nombre = "";
             size_t i = 1; 
             std::vector<int> coordonnees;
-            while (str[i] != ')' && i < str.size()) {
-                if (str[i] == ',') {
+            while (chaine[i] != ')' && i < chaine.size()) {
+                if (chaine[i] == ',') {
                     if (nombre.empty()) {
                         throw std::invalid_argument("Format de chaîne invalide pour les coordonnées de CaseRelative : il n'y a pas de nombre avant la virgule.");
                     }
@@ -26,12 +28,13 @@ public:
                     nombre.clear();
                 }
                 else {
-                    nombre += str[i];
+                    nombre += chaine[i];
                 }
                 i++;
             }
+
             // Erreur s'il n'y a pas de parenthèse fermante 
-            if (i >= str.size()) {
+            if (i >= chaine.size()) {
                 throw std::invalid_argument("Format de chaîne invalide pour les coordonnées de CaseRelative : il n'y a pas de parenthèse fermante.");
             }
 
@@ -46,15 +49,23 @@ public:
                 throw std::invalid_argument("Format de chaîne invalide pour les coordonnées de CaseRelative : le nombre de coordonnées n'est pas égal à 3.");
             }
 
+            if (coordonnees[0] + coordonnees[1] + coordonnees[2] != 0) {
+                throw std::invalid_argument("Format de chaîne invalide pour les coordonnées de CaseRelative : la somme des coordonnées doit être égale à 0.");
+            } else {
+                dq_ = coordonnees[0];
+                dr_ = coordonnees[1];
+                ds_ = coordonnees[2];
+            }
+
             // On recupere nombre et size pour la pile de jetons
             nombre.clear();
-            i = 0;
-            str.substr(i + 1); // On enlève la partie des coordonnées de la chaîne
-
-
-            if (str[0] == '[') {
-                while (str[i] != ']' && i < str.size()) {
-                if (str[i] == ',') {
+            std::string chaine_jetons = chaine.substr(i + 1); // On enlève la partie des coordonnées de la chaîne
+            i = 1;
+            
+            // ===== RECUPERATION DES JETONS =====
+            if (chaine_jetons[0] == '[') {
+                while (chaine_jetons[i] != ']' && i < chaine_jetons.size()) {
+                if (chaine_jetons[i] == ',') {
                     if (nombre.empty()) {
                         throw std::invalid_argument("Format de chaîne invalide pour les coordonnées de CaseRelative : il n'y a pas de nombre/couleur avant la virgule.");
                     }
@@ -62,13 +73,13 @@ public:
                     nombre.clear();
                     }
                 else {
-                    nombre += str[i];
+                    nombre += chaine_jetons[i];
                     }
                 i++;
                 }
 
                 // erreur il n'y a pas de crochet fermant
-                if (i >= str.size()) {
+                if (i >= chaine_jetons.size()) {
                     throw std::invalid_argument("Format de chaîne invalide pour les coordonnées de CaseRelative : il n'y a pas de crochet fermant pour la pile de jetons.");
                 }
 
