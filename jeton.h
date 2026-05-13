@@ -10,7 +10,7 @@ enum class Couleur {
     Marron, // 2
     Vert,   // 3
     Jaune,  // 4
-    Rouge   // 5
+    Rouge,   // 5
     MarronRougeGris // 6
 };
 
