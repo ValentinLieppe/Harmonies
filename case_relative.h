@@ -78,7 +78,7 @@ public:
                 i++;
                 }
 
-                // erreur il n'y a pas de crochet fermant
+                // Erreur il n'y a pas de crochet fermant
                 if (i >= chaine_jetons.size()) {
                     throw std::invalid_argument("Format de chaîne invalide pour les coordonnées de CaseRelative : il n'y a pas de crochet fermant pour la pile de jetons.");
                 }
@@ -94,8 +94,6 @@ public:
                 throw std::invalid_argument("Format de chaîne invalide pour CaseRelative : il n'y a pas de crochet ouvrant pour la pile de jetons.");
             }
                        
-
-
         }
         else {
             throw std::invalid_argument("Format de chaîne invalide pour les coordonnées de CaseRelative : il n'y a pas de parenthèse ouvrante pour les coordonnées.");
