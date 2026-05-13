@@ -11,6 +11,7 @@ enum class Couleur {
     Vert,   // 3
     Jaune,  // 4
     Rouge   // 5
+    MarronRougeGris // 6
 };
 
 class Jeton {
