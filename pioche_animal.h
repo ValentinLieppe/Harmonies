@@ -2,7 +2,6 @@
 #define PIOCHE_ANIMAL_H
 
 #include <vector>
-#include "carte_animal.h"
 
 class PiocheAnimal {
 private:
