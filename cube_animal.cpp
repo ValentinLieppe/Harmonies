@@ -29,7 +29,7 @@ bool CubeAnimal::motifRespecte(const PlateauPersonnel& plateau, const Motif& mot
         }
         
         for (size_t i = 0; i < pileMotif.size(); i++) {
-            if (pilePlateau[i].getCouleur() != pileMotif[i]) {
+            if (pilePlateau[i].getCouleur() != pileMotif[i].getCouleur()) {
                 return false;
             }
         }
