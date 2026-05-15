@@ -46,6 +46,9 @@ public:
 
     bool ajouterJeton(const Jeton& jeton);
     
+    void ajouterJeton(const Jeton& jeton) {
+        pileJetons_.push_back(jeton);
+    }
     bool estVide() const {
         return pileJetons_.empty();
     }

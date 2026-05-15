@@ -1,0 +1,62 @@
+#ifndef JOUEUR_H
+#define JOUEUR_H
+#include <string>
+
+#include "plateau_personnel.h"
+#include "carte_animal.h"
+#include <algorithm>
+
+class Joueur {
+private:
+    std::string nom_;
+    PlateauPersonnel plateau_;
+    std::vector<CarteAnimal> cartesAnimauxActives_;
+    std::vector<CarteAnimal> cartesAnimauxCompletees_;
+public:
+    Joueur(const std::string& nom, const PlateauPersonnel& plateau) : nom_(nom), plateau_(plateau), cartesAnimauxActives_(), cartesAnimauxCompletees_() {}
+
+    const std::string& getNom() const;
+    PlateauPersonnel& getPlateau() {return plateau_;}
+    const PlateauPersonnel& getPlateau() const { return plateau_; }
+    
+    void ajouterCarteActive(const CarteAnimal& carte) {
+
+        if (cartesAnimauxActives_.size() >= 4) {
+            throw std::runtime_error(
+                "Maximum de 4 cartes actives atteint"
+            );
+        }
+
+        cartesAnimauxActives_.push_back(carte);
+    }
+    
+    
+    
+    bool peutPrendreCarte() const {
+        return cartesAnimauxActives_.size() < 4;
+    }
+    
+    std::vector<CarteAnimal>& getCartesActives() {
+        return cartesAnimauxActives_;
+    }
+
+    const std::vector<CarteAnimal>& getCartesActives() const {
+        return cartesAnimauxActives_;
+    }
+    
+    void completerCarte(const CarteAnimal& carte) {
+
+        auto it = std::find(cartesAnimauxActives_.begin(),
+                            cartesAnimauxActives_.end(),
+                            carte);
+
+        if (it != cartesAnimauxActives_.end()) {
+
+            cartesAnimauxCompletees_.push_back(*it);
+
+            cartesAnimauxActives_.erase(it);
+        }
+    }
+};
+
+#endif // JOUEUR_H
