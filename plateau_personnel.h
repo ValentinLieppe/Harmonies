@@ -48,5 +48,7 @@ public:
     const std::map<Hex, Case>& getCases() const {
         return cases_;
     }
+    
+    void afficherPlateauPersonnelConsole();
 };
 #endif
