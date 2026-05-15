@@ -42,6 +42,10 @@ public:
         return pileJetons_;
     }
 
+    bool placementJetonPossible(const Jeton& jeton) const;
+
+    bool ajouterJeton(const Jeton& jeton);
+    
     void ajouterJeton(const Jeton& jeton) {
         pileJetons_.push_back(jeton);
     }
