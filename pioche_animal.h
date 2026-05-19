@@ -3,6 +3,8 @@
 
 #include <vector>
 
+#include "carte_animal.h"
+
 class PiocheAnimal {
 private:
     std::vector<CarteAnimal> cartesCachees_;

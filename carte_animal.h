@@ -13,7 +13,7 @@ private:
     Motif motif_;
     std::vector<CubeAnimal> cubes_;
 public:
-    explicit CarteAnimal(const std::string& nom, int nbCubes = 0, const std::vector<int>& pts = {}, const Motif& m = Motif())
+    explicit CarteAnimal(const std::string& nom, int nbCubes, const std::vector<int>& pts, const Motif& m)
         : nom_(nom), emplacementsCubesAnimal_(nbCubes), points_(pts), motif_(m) {}
     ~CarteAnimal() = default;
     explicit CarteAnimal(const std::string& chaine){
