@@ -32,6 +32,9 @@ std::ostream& operator<<(std::ostream& os, const Jeton& jeton) {
         case Couleur::Rouge:
             os << "Rouge";
             break;
+        case Couleur::MarronRougeGris:
+            os << "Marron/Rouge/Gris";
+            break;
         default:
             os << "Inconnu";
             break;
@@ -58,6 +61,9 @@ std::ostream& operator<<(std::ostream& os, const Couleur& couleur) {
             break;
         case Couleur::Rouge:
             os << "Rouge";
+            break;
+        case Couleur::MarronRougeGris:
+            os << "Marron/Rouge/Gris";
             break;
         default:
             os << "Inconnu";
