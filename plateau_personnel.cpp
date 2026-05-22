@@ -15,25 +15,16 @@
 
 void PlateauPersonnel::afficherPlateauPersonnelConsole() const {
 
-    std::map<int, std::vector<const Case*>> lignes;
+    std::map<int, std::vector<const Case*>, std::greater<int>> lignes;
 
     for (const auto& pair : cases_) {
         const Case& c = pair.second;
 
         int q = c.getPosition().getQ();
-        int r = c.getPosition().getR();
 
         lignes[q].push_back(&c);
     }
 
-    // Tri des cases selon q
-    for (auto& [r, vec] : lignes) {
-        std::sort(vec.begin(), vec.end(),
-                  [](const Case* a, const Case* b) {
-            return a->getPosition().getQ()
-                 < b->getPosition().getQ();
-        });
-    }
     std::cout << "--------------------------------------------------\n";
     // Affichage
     for (const auto& [r, vec] : lignes) {
@@ -64,8 +55,6 @@ void PlateauPersonnel::afficherPlateauPersonnelConsole() const {
                 str = str + "   ";
             }
             str = str + "|";
-            
-            
         }
         std::cout << str;
         std::cout << "\n";
