@@ -32,6 +32,9 @@ std::ostream& operator<<(std::ostream& os, const Jeton& jeton) {
         case Couleur::Rouge:
             os << "Rouge";
             break;
+        case Couleur::MarronRougeGris:
+            os << "Marron/Rouge/Gris";
+            break;
         default:
             os << "Inconnu";
             break;
@@ -59,6 +62,9 @@ std::ostream& operator<<(std::ostream& os, const Couleur& couleur) {
         case Couleur::Rouge:
             os << "Rouge";
             break;
+        case Couleur::MarronRougeGris:
+            os << "Marron/Rouge/Gris";
+            break;
         default:
             os << "Inconnu";
             break;
@@ -66,4 +72,31 @@ std::ostream& operator<<(std::ostream& os, const Couleur& couleur) {
     return os;
 }
 
-
+std::string Jeton::getInitiale() const {
+    std::string str = "";
+    switch(couleur_) {
+        case Couleur::Gris:
+            str = "G";
+            break;
+        case Couleur::Bleu:
+            str = "B";
+            break;
+        case Couleur::Marron:
+            str = "M";
+            break;
+        case Couleur::Vert:
+            str = "V";
+            break;
+        case Couleur::Jaune:
+            str = "J";
+            break;
+        case Couleur::Rouge:
+            str = "R";
+            break;
+        default:
+            str = "?";
+            break;
+    }
+    
+    return str;
+}
