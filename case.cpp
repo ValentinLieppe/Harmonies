@@ -1,4 +1,7 @@
 #include <iostream>
+
+#include <algorithm>
+
 #include "case.h"
 
 bool estUneCase(int q, int r, int s) {

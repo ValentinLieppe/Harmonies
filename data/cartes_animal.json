@@ -9,13 +9,13 @@
                     "q":0,
                     "r":0,
                     "s":0,
-                    "jetons": [6,5] 
+                    "jetons": ["MarronRougeGris","Rouge"] 
                 },
                 {
                     "q":-1,
                     "r":0,
                     "s":1,
-                    "jetons": [2,2,3]
+                    "jetons": ["Marron","Marron","Vert"]
                 }
             ]
         }

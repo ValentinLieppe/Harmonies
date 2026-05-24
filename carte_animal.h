@@ -4,6 +4,9 @@
 #include <vector>
 #include "motif.h"
 #include "cube_animal.h"
+#include "include/json.hpp"
+
+using json = nlohmann::json;
 
 class CarteAnimal {
 private:
@@ -16,29 +19,13 @@ public:
     explicit CarteAnimal(const std::string& nom, int nbCubes, const std::vector<int>& pts, const Motif& m)
         : nom_(nom), emplacementsCubesAnimal_(nbCubes), points_(pts), motif_(m) {}
     ~CarteAnimal() = default;
-    explicit CarteAnimal(const std::string& chaine){
-        std::istringstream iss(chaine);
-        std::string element;
 
-        // Recuperation du nom de la carte
-        std::getline(iss, element, ';');
-        nom_ = element;
-
-        // Recuperation du nombre de cubes animal
-        std::getline(iss, element, ';');
-        emplacementsCubesAnimal_ = std::stoi(element);
-
-        // Recuperation des points
-        std::getline(iss, element, ';');
-        std::istringstream issPoints(element);
-        std::string pointStr;
-        while (std::getline(issPoints, pointStr, ',')) {
-            points_.push_back(std::stoi(pointStr));
-        }
-
-        // Recuperation du motif
-        std::getline(iss, element, ';');
-        motif_ = Motif(element);
+    // Construction a partir d'un JSON
+    explicit CarteAnimal(const json& data){
+        nom_ = data["nom"].get<std::string>();
+        emplacementsCubesAnimal_ = data["emplacementsCubesAnimal"].get<int>();
+        points_ = data["points"].get<std::vector<int>>();
+        motif_ = Motif(data["motif"].get<json>());
     }
 
     const std::string& getNom() const { return nom_; }
