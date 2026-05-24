@@ -18,7 +18,7 @@ class Jeton {
 private:
     Couleur couleur_;   // Couleur du jeton
 
-public: 
+public:
     // Constructeur de la classe Jeton
     explicit Jeton(Couleur couleur = Couleur::Gris) : couleur_(couleur){};
 
@@ -29,6 +29,7 @@ public:
     Couleur getCouleur() const {
         return couleur_;
     };
+    std::string getInitiale() const;
 };
 
 class GroupeJetons {

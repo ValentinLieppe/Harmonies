@@ -5,7 +5,8 @@ int main() {
     std::cout << "--- Bienvenue dans Harmonies (version console) ! ---\n";
     Jeu& jeu = Jeu::getInstance();
     jeu.initialisationDesJoueurs();
-    jeu.ordreJoueurs(); // ne marche pas , à corriger !!
+    if(jeu.getNombreJoueurs() !=1)
+        jeu.ordreJoueurs();
     jeu.getSac().initialiser();
     for(auto i = 0;i<5;i++) {
         jeu.getPlateauCentral().ajouterGroupe((jeu.getSac().piocher()));
@@ -18,6 +19,7 @@ int main() {
         std::cout << "\n--- Tour " << tour << " ---\n";
         for (const auto& joueur : jeu.getJoueurs()) {
             std::cout << "C'est au tour de " << joueur.getNom() << " !\n";
+            joueur.getPlateau().afficherPlateauPersonnelConsole();
             jeu.jouerTour(const_cast<Joueur&>(joueur));
         }
 

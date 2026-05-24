@@ -72,4 +72,31 @@ std::ostream& operator<<(std::ostream& os, const Couleur& couleur) {
     return os;
 }
 
-
+std::string Jeton::getInitiale() const {
+    std::string str = "";
+    switch(couleur_) {
+        case Couleur::Gris:
+            str = "G";
+            break;
+        case Couleur::Bleu:
+            str = "B";
+            break;
+        case Couleur::Marron:
+            str = "M";
+            break;
+        case Couleur::Vert:
+            str = "V";
+            break;
+        case Couleur::Jaune:
+            str = "J";
+            break;
+        case Couleur::Rouge:
+            str = "R";
+            break;
+        default:
+            str = "?";
+            break;
+    }
+    
+    return str;
+}
