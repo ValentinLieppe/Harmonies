@@ -22,10 +22,11 @@ public:
 
     // Construction a partir d'un JSON
     explicit CarteAnimal(const json& data){
-        nom_ = data["nom"].get<std::string>();
-        emplacementsCubesAnimal_ = data["emplacementsCubesAnimal"].get<int>();
-        points_ = data["points"].get<std::vector<int>>();
-        motif_ = Motif(data["motif"].get<json>());
+        std::cout<<"test1\n";
+        nom_ = data.value("nom","probleme_nom_carte");
+        emplacementsCubesAnimal_ = data.value("emplacementsCubesAnimal", 0);
+        points_ = data.value("points", std::vector<int>());
+        motif_ = Motif(data.value("motif", json()));
     }
 
     const std::string& getNom() const { return nom_; }

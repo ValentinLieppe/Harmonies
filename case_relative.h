@@ -16,6 +16,8 @@ private:
 public:
     CaseRelative(int dq = 0, int dr = 0, int ds = 0, const std::vector<Jeton>& pile = {}) : dq_(dq), dr_(dr), ds_(ds), pile_(pile) {} ;
     CaseRelative(const json& data) {
+        std::cout<<"test3\n";
+
         dq_ = data["q"].get<int>();
         dr_ = data["r"].get<int>();
         ds_ = data["s"].get<int>();

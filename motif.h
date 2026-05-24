@@ -14,6 +14,8 @@ public:
     Motif() = default;
     explicit Motif(const std::vector<CaseRelative>& cases) : cases_(cases) {}
     Motif(const json& chaine) {
+        std::cout<<"test2\n";
+
         for (const auto& item : chaine) {
             cases_.emplace_back(CaseRelative(item.get<json>()));
         }
