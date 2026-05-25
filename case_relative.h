@@ -9,9 +9,9 @@
 class CaseRelative {
 private:
     int dq_ = 0, dr_ = 0, ds_ = 0;
-    std::vector<Couleur> pile_;
+    std::vector<Jeton> pile_;
 public:
-    CaseRelative(int dq = 0, int dr = 0, int ds = 0, const std::vector<Couleur>& pile = {}) : dq_(dq), dr_(dr), ds_(ds), pile_(pile) {} ;
+    CaseRelative(int dq = 0, int dr = 0, int ds = 0, const std::vector<Jeton>& pile = {}) : dq_(dq), dr_(dr), ds_(ds), pile_(pile) {} ;
     CaseRelative(const std::string& chaine) {
 
         // ===== RECUPERATION DES COORDONNES =====
@@ -69,7 +69,7 @@ public:
                     if (nombre.empty()) {
                         throw std::invalid_argument("Format de chaîne invalide pour les coordonnées de CaseRelative : il n'y a pas de nombre/couleur avant la virgule.");
                     }
-                    pile_.push_back(Couleur(std::stoi(nombre)));
+                    pile_.push_back(Jeton(Couleur(std::stoi(nombre))));
                     nombre.clear();
                     }
                 else {
@@ -87,7 +87,7 @@ public:
                 if (nombre.empty()) {
                         throw std::invalid_argument("Format de chaîne invalide pour les coordonnées de CaseRelative");
                 }
-                pile_.push_back(Couleur(std::stoi(nombre)));
+                pile_.push_back(Jeton(Couleur(std::stoi(nombre))));
 
 
             } else {
@@ -103,7 +103,7 @@ public:
     int getDq() const { return dq_; }
     int getDr() const { return dr_; }
     int getDs() const { return ds_; }
-    const std::vector<Couleur>& getPile() const { return pile_; }
+    const std::vector<Jeton>& getPile() const { return pile_; }
     void ajouterCaseRelative(const CaseRelative& c) {
         dq_ += c.dq_;
         dr_ += c.dr_;
