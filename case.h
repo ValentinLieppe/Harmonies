@@ -2,6 +2,7 @@
 #define CASE_H
 #include "jeton.h"
 #include "hex.h"
+#include <algorithm>
 
 bool estUneCase(int q, int r, int s);
 
@@ -10,14 +11,11 @@ private:
     std::vector<Jeton> pileJetons_;
 
 public:
-    Case(int q = 0, int r = 0, int s = 0){
-        if(estUneCase(q, r, s)) {
-            Hex(q, r, s);
-        }
-        else {
+    Case(int q = 0, int r = 0, int s = 0) : Hex(q, r, s) {
+        if(!estUneCase(q, r, s)) {
             throw std::invalid_argument("Coordonnées invalides");
         }
-    };
+    }
     
     const std::vector<Jeton>& getPileJetons() const {
         return pileJetons_;

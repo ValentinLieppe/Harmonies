@@ -1,10 +1,7 @@
 #include "jeu.h"
-#include "include/json.hpp"
 #include <iostream>
-#include <fstream>
 
 int main() {
-    /*
     std::cout << "--- Bienvenue dans Harmonies (version console) ! ---\n";
     Jeu& jeu = Jeu::getInstance();
     jeu.initialisationDesJoueurs();
@@ -35,14 +32,7 @@ int main() {
             ++tour;
         }
     }
-    */
+
     std::cout << "\nMerci d'avoir joué !\n";
-
-    std::ifstream f("data/cartes_animal.json");
-    json data = json::parse(f);
-    CarteAnimal carte(data["cartes"][0]);
-    std::cout << "Carte : " << carte.getNom() << "\n";
-
-
     return 0;
 }
