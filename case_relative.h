@@ -16,14 +16,30 @@ private:
 public:
     CaseRelative(int dq = 0, int dr = 0, int ds = 0, const std::vector<Jeton>& pile = {}) : dq_(dq), dr_(dr), ds_(ds), pile_(pile) {} ;
     CaseRelative(const json& data) {
-        std::cout<<"test3\n";
+        // Recuperation des coordonnees
+        int q = data["q"].get<int>();
+        int r = data["r"].get<int>();
+        int s = data["s"].get<int>();
 
-        dq_ = data["q"].get<int>();
-        dr_ = data["r"].get<int>();
-        ds_ = data["s"].get<int>();
+        // Verification de la validite des coordonnees
+        if (q + r + s != 0) {
+            throw std::invalid_argument("Les coordonnees doivent satisfaire la condition q + r + s = 0");
+        } else {
+            dq_ = q;
+            dr_ = r;
+            ds_ = s;
+        }
+
+        // Recuperation de la pile de jetons
         for (const auto& item : data["jetons"]) {
             pile_.emplace_back(Jeton(item.get<Couleur>()));
         }
+        /* 
+        la fonction .get<Couleur>() utilise la specialization de nlohmann::adl_serializer 
+        pour convertir les entiers du JSON en valeurs de l'enum Couleur.
+        Et donc, il gere les erreurs de conversion, comme les valeurs invalides, en lançant 
+        une exception std::invalid_argument si la conversion échoue.
+        */
     }
         
     ~CaseRelative() = default;

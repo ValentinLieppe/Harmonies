@@ -14,11 +14,11 @@ public:
     Motif() = default;
     explicit Motif(const std::vector<CaseRelative>& cases) : cases_(cases) {}
     Motif(const json& chaine) {
-        std::cout<<"test2\n";
-
+        // Recuperation des cases relatives en utilisant le constructeur de CaseRelative
         for (const auto& item : chaine) {
             cases_.emplace_back(CaseRelative(item.get<json>()));
         }
+        // get<json> gere les erreurs de conversion
     }
 
     const std::vector<CaseRelative>& getCases() const {

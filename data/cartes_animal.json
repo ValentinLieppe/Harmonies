@@ -2,7 +2,7 @@
     "cartes": [
         {
             "nom": "ecureuil",
-            "emplacementCubeAnimal": 1,
+            "emplacementCubesAnimal": 1,
             "points": [15,9,4],
             "motif": [
                 {
