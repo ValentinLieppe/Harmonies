@@ -2,6 +2,7 @@
 #define CASE_H
 #include "jeton.h"
 #include "hex.h"
+#include <algorithm>
 
 bool estUneCase(int q, int r, int s);
 
