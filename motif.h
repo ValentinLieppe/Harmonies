@@ -2,6 +2,10 @@
 #define MOTIF_H
 #include <vector>
 #include "case_relative.h"
+#include "include/json.hpp"
+
+using json = nlohmann::json;
+
 class Motif {
 private:
     std::vector<CaseRelative> cases_;
@@ -9,12 +13,12 @@ private:
 public:
     Motif() = default;
     explicit Motif(const std::vector<CaseRelative>& cases) : cases_(cases) {}
-    Motif(const std::string& chaine) {
-        std::istringstream iss(chaine);
-        std::string caseStr;
-        while (std::getline(iss, caseStr, '&')) {
-            cases_.push_back(CaseRelative(caseStr));
+    Motif(const json& chaine) {
+        // Recuperation des cases relatives en utilisant le constructeur de CaseRelative
+        for (const auto& item : chaine) {
+            cases_.emplace_back(CaseRelative(item.get<json>()));
         }
+        // get<json> gere les erreurs de conversion
     }
 
     const std::vector<CaseRelative>& getCases() const {
