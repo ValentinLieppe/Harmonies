@@ -4,9 +4,14 @@
 #include "plateau_personnel.h"
 #include "carte_animal.h"
 #include "hex.h"
+
 #include <vector>
 #include <set>
-#include <map>
+
+enum class FacePlateau {
+    A,
+    B
+};
 
 struct Score {
     int arbres = 0;
@@ -27,26 +32,43 @@ class CalculateurScore {
 private:
     const PlateauPersonnel& plateau_;
     std::vector<CarteAnimal> cartesAnimaux_;
+    FacePlateau face_;
 
-    std::set<Hex> casesVisitees_;
+    std::set<Hex> champsVisites_;
+    std::set<Hex> rivieresVisitees_;
+    std::set<Hex> ilesVisitees_;
 
-    bool estDansPlateau(const Hex& position) const;
-    std::vector<Hex> getVoisins(const Hex& position) const;
+    const Case* getCase(const Hex& pos) const;
 
-    std::vector<Hex> trouverGroupe(const Hex& depart);
-    std::vector<std::vector<Hex>> trouverTousLesGroupes();
+    bool estDansPlateau(const Hex& pos) const;
+    bool estPile(const Hex& pos, const std::vector<Couleur>& couleurs) const;
 
-    int calculerScoreArbres();
-    int calculerScoreMontagnes();
-    int calculerScoreChamps();
-    int calculerScoreBatiments();
-    int calculerScoreRivieres();
-    int calculerScoreIles();
-    int calculerScoreCartesAnimal();
+    std::vector<Hex> getVoisins(const Hex& pos) const;
+
+    int calculerScoreArbres(const Hex& pos);
+    int calculerScoreMontagnes(const Hex& pos);
+    int calculerScoreChamps(const Hex& pos);
+    int calculerScoreBatiments(const Hex& pos);
+    int calculerScoreRivieres(const Hex& pos);
+
+    std::vector<Hex> trouverChamp(const Hex& depart);
+    std::vector<Hex> trouverRiviere(const Hex& depart);
+    std::vector<Hex> trouverIle(const Hex& depart);
+
+    int distanceMinimaleDansRiviere(
+        const Hex& depart,
+        const Hex& arrivee,
+        const std::set<Hex>& casesRiviere
+    ) const;
+
+    int scoreRiviereSelonLongueur(int longueur) const;
 
 public:
-    CalculateurScore(const PlateauPersonnel& plateau,
-                     const std::vector<CarteAnimal>& cartesAnimaux);
+    CalculateurScore(
+        const PlateauPersonnel& plateau,
+        const std::vector<CarteAnimal>& cartesAnimaux,
+        FacePlateau face
+    );
 
     Score calculerScoreTotal();
 };
