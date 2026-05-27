@@ -15,16 +15,6 @@ CarteAnimal::CarteAnimal(const json& data){
             nom_ = nom;
         }
 
-        // Recuperation du nombre de cubes
-        int nbCubes = data["emplacementCubesAnimal"].get<int>();
-
-        // Verification de la validite du nombre de cubes
-        if (nbCubes < 0 || nbCubes > 3) {
-            throw std::invalid_argument("Le nombre de cubes doit être compris entre 0 et 3");
-        } else {
-            emplacementsCubesAnimal_ = nbCubes;
-        }
-
         // Recuperation des points
         std::vector<size_t> points = data["points"].get<std::vector<size_t>>();
 
