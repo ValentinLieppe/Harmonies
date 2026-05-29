@@ -1,21 +1,23 @@
 #ifndef JEU_H
 #define JEU_H
 
+#include <iostream>
+#include <unordered_set>
 #include <vector>
 
-#include "Joueur.h"
-#include "PlateauCentral.h"
-#include "Sac.h"
-#include "PiocheAnimal.h"
-#include "CarteAnimal.h"
+#include "joueur.h"
+#include "plateau_central.h"
+#include "sac.h"
+#include "pioche_animal.h"
+#include "carte_animal.h"
 
 
 class Jeu {
 private:
-    std::vector<Joueur> joueurs_;
-    PlateauCentral& plateauCentral_;
-    Sac& sac_;
-    PiocheAnimal& piocheAnimaux_;
+    std::vector<Joueur> joueurs_;       // vector va contenir l'ensemble des joueurs
+    PlateauCentral& plateauCentral_;    // référence au plateau central
+    Sac& sac_;                          // référence au sac de jetons    
+    PiocheAnimal& piocheAnimaux_;       // référence à la pioche de cartes animal
     std::vector<CarteAnimal> cartesAnimauxVisibles_;
 
     Jeu()
@@ -35,6 +37,7 @@ public:
     void initialiser(const std::vector<Joueur>& joueurs,
                      const std::vector<CarteAnimal>& cartesAnimauxVisibles = {});
 
+    // Getters relatifs a la classe Jeu
     const std::vector<Joueur>& getJoueurs() const;
     std::vector<Joueur>& getJoueurs();
 
@@ -46,13 +49,22 @@ public:
 
     PiocheAnimal& getPiocheAnimaux();
     const PiocheAnimal& getPiocheAnimaux() const;
+    void piocherCarteAnimal();
+
 
     const std::vector<CarteAnimal>& getCartesAnimauxVisibles() const;
     std::vector<CarteAnimal>& getCartesAnimauxVisibles();
 
     void ajouterJoueur(const Joueur& joueur);
+    size_t getNombreJoueurs() const;
     void ajouterCarteVisible(const CarteAnimal& carte);
+
+    void initialisationDesJoueurs();
+    void ordreJoueurs();
+    
+    void jouerTour(Joueur& joueur);
 };
+
 
 
 #endif

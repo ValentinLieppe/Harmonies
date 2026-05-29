@@ -1,0 +1,76 @@
+#ifndef CALCULATEUR_SCORE_H
+#define CALCULATEUR_SCORE_H
+
+#include "plateau_personnel.h"
+#include "carte_animal.h"
+#include "hex.h"
+
+#include <vector>
+#include <set>
+
+enum class FacePlateau {
+    A,
+    B
+};
+
+struct Score {
+    int arbres = 0;
+    int montagnes = 0;
+    int champs = 0;
+    int batiments = 0;
+    int rivieres = 0;
+    int iles = 0;
+    int cartesAnimal = 0;
+
+    int total() const {
+        return arbres + montagnes + champs + batiments
+             + rivieres + iles + cartesAnimal;
+    }
+};
+
+class CalculateurScore {
+private:
+    const PlateauPersonnel& plateau_;
+    std::vector<CarteAnimal> cartesAnimaux_;
+    FacePlateau face_;
+
+    std::set<Hex> champsVisites_;
+    std::set<Hex> rivieresVisitees_;
+    std::set<Hex> ilesVisitees_;
+
+    const Case* getCase(const Hex& pos) const;
+
+    bool estDansPlateau(const Hex& pos) const;
+    bool estPile(const Hex& pos, const std::vector<Couleur>& couleurs) const;
+
+    std::vector<Hex> getVoisins(const Hex& pos) const;
+
+    int calculerScoreArbres(const Hex& pos);
+    int calculerScoreMontagnes(const Hex& pos);
+    int calculerScoreChamps(const Hex& pos);
+    int calculerScoreBatiments(const Hex& pos);
+    int calculerScoreRivieres(const Hex& pos);
+
+    std::vector<Hex> trouverChamp(const Hex& depart);
+    std::vector<Hex> trouverRiviere(const Hex& depart);
+    std::vector<Hex> trouverIle(const Hex& depart);
+
+    int distanceMinimaleDansRiviere(
+        const Hex& depart,
+        const Hex& arrivee,
+        const std::set<Hex>& casesRiviere
+    ) const;
+
+    int scoreRiviereSelonLongueur(int longueur) const;
+
+public:
+    CalculateurScore(
+        const PlateauPersonnel& plateau,
+        const std::vector<CarteAnimal>& cartesAnimaux,
+        FacePlateau face
+    );
+
+    Score calculerScoreTotal();
+};
+
+#endif

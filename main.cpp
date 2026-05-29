@@ -1,5 +1,54 @@
-#include "jeton.h"
+#include "jeu.h"
+#include <iostream>
+
+#include "include/json.hpp"
+using json = nlohmann::json;
+#include <fstream>
 
 int main() {
+    std::cout << "--- Bienvenue dans Harmonies (version console) ! ---\n";
+    Jeu& jeu = Jeu::getInstance();
+    jeu.initialisationDesJoueurs();
+    if(jeu.getNombreJoueurs() !=1)
+        jeu.ordreJoueurs();
+    jeu.getSac().initialiser();
+    std::ifstream fichier("data/cartes_animal.json");
+    if (!fichier) {
+        std::cerr << "Erreur : le fichier data/cartes_animal.json est introuvable ou illisible." << std::endl;
+        return 1;
+    }
+    json data;
+    fichier >> data;
+    jeu.getPiocheAnimaux().initialiserJSON(data["cartes"]);
+    for(auto i = 0;i<5;i++) {
+        jeu.getPlateauCentral().ajouterGroupe((jeu.getSac().piocher()));
+    }
+    
+    for(auto i = 0;i<5;i++) {
+        jeu.piocherCarteAnimal();
+    }
+    std::cout << "\nLa partie commence !\n";
+
+    bool enCours = true;
+    int tour = 1;
+    while (enCours) {
+        std::cout << "\n--- Tour " << tour << " ---\n";
+        for (const auto& joueur : jeu.getJoueurs()) {
+            std::cout << "C'est au tour de " << joueur.getNom() << " !\n";
+            joueur.getPlateau().afficherPlateauPersonnelConsole();
+            jeu.jouerTour(const_cast<Joueur&>(joueur));
+        }
+
+        std::cout << "Voulez-vous continuer la partie ? (o/n) : ";
+        char reponse;
+        std::cin >> reponse;
+        if (reponse == 'n' || reponse == 'N') {
+            enCours = false;
+        } else {
+            ++tour;
+        }
+    }
+
+    std::cout << "\nMerci d'avoir joué !\n";
     return 0;
 }
