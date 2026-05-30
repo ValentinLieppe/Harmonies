@@ -25,10 +25,13 @@ public:
         if (!data.is_array()) {
             throw std::invalid_argument("initialiserJSON attend un tableau JSON");
         }
+
         cartesCachees_.clear();
+
         for (const auto& element : data) {
             cartesCachees_.emplace_back(element);
         }
+        
         std::random_device rd;
         std::mt19937 g(rd());
         std::shuffle(cartesCachees_.begin(), cartesCachees_.end(), g);

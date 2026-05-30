@@ -16,7 +16,7 @@ CarteAnimal::CarteAnimal(const json& data){
         }
 
         // Recuperation des points
-        std::vector<size_t> points = data["point"].get<std::vector<size_t>>();
+        std::vector<size_t> points = data["points"].get<std::vector<size_t>>();
 
         // Verification de la validite des points
         if (points.empty()) {
