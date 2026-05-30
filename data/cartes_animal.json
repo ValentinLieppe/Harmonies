@@ -1,8 +1,7 @@
 {
     "cartes": [
         {
-            "nom": "ecureuil",
-            "emplacementCubesAnimal": 1,
+            "nom": "Ecureuil",
             "points": [15,9,4],
             "motif": [
                 {
@@ -16,6 +15,129 @@
                     "r":0,
                     "s":1,
                     "jetons": [2,2,3]
+                }
+            ]
+        },
+
+        {
+            "nom": "Flamant rose",
+            "points": [16,10,4],
+            "motif": [
+                {
+                    "q":0,
+                    "r":0,
+                    "s":0,
+                    "jetons": [1] 
+                },
+                {
+                    "q":-1,
+                    "r":0,
+                    "s":1,
+                    "jetons": [4]
+                },
+                {
+                    "q":-1,
+                    "r":1,
+                    "s":0,
+                    "jetons": [4]
+                }
+            ]
+        },
+
+        {
+            "nom": "Ours",
+            "points": [11,5],
+            "motif": [
+                {
+                    "q":0,
+                    "r":0,
+                    "s":0,
+                    "jetons": [3] 
+                },
+                {
+                    "q":-1,
+                    "r":0,
+                    "s":1,
+                    "jetons": [0,0]
+                },
+                {
+                    "q":-1,
+                    "r":1,
+                    "s":0,
+                    "jetons": [0,0]
+                }
+            ]
+        },
+        
+        {
+            "nom": "Renard artique",
+            "points": [17,10,5],
+            "motif": [
+                {
+                    "q":0,
+                    "r":0,
+                    "s":0,
+                    "jetons": [4] 
+                },
+                {
+                    "q":-1,
+                    "r":0,
+                    "s":1,
+                    "jetons": [2,3]
+                },
+                {
+                    "q":-1,
+                    "r":1,
+                    "s":0,
+                    "jetons": [2,3]
+                }
+            ]
+        },
+        {
+            "nom": "Lievre",
+            "points": [17,10,5],
+            "motif": [
+                {
+                    "q":0,
+                    "r":0,
+                    "s":0,
+                    "jetons": [3] 
+                },
+                {
+                    "q":-1,
+                    "r":0,
+                    "s":1,
+                    "jetons": [3]
+                },
+                {
+                    "q":-2,
+                    "r":0,
+                    "s":2,
+                    "jetons": [6,5]
+                }
+            ]
+        }, 
+        {
+            "nom": "Panthere noire",
+            "points": [11,5],
+            "motif": [
+                {
+                    "q":0,
+                    "r":0,
+                    "s":0,
+                    "jetons": [4] 
+                },
+                {
+                    "q":-1,
+                    "r":0,
+                    "s":1,
+                    "jetons": [2,3]
+                },
+                {
+                    "q":-2,
+                    "r":0,
+                    "s":2,
+                    "jetons": [2,3]
                 }
             ]
         }
