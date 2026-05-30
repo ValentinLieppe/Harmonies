@@ -34,10 +34,10 @@ public:
         for (const auto& item : data["jetons"]) {
             pile_.emplace_back(Jeton(item.get<Couleur>()));
         }
-        /* 
-        la fonction .get<Couleur>() utilise la specialization de nlohmann::adl_serializer 
+        /*
+        la fonction .get<Couleur>() utilise la specialization de nlohmann::adl_serializer
         pour convertir les entiers du JSON en valeurs de l'enum Couleur.
-        Et donc, il gere les erreurs de conversion, comme les valeurs invalides, en lançant 
+        Et donc, il gere les erreurs de conversion, comme les valeurs invalides, en lançant
         une exception std::invalid_argument si la conversion échoue.
         */
     }

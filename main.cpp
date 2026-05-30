@@ -1,6 +1,10 @@
 #include "jeu.h"
 #include <iostream>
 
+#include "include/json.hpp"
+using json = nlohmann::json;
+#include <fstream>
+
 int main() {
     std::cout << "--- Bienvenue dans Harmonies (version console) ! ---\n";
     Jeu& jeu = Jeu::getInstance();
@@ -8,8 +12,20 @@ int main() {
     if(jeu.getNombreJoueurs() !=1)
         jeu.ordreJoueurs();
     jeu.getSac().initialiser();
+    std::ifstream fichier("data/cartes_animal.json");
+    if (!fichier) {
+        std::cerr << "Erreur : le fichier data/cartes_animal.json est introuvable ou illisible." << std::endl;
+        return 1;
+    }
+    json data;
+    fichier >> data;
+    jeu.getPiocheAnimaux().initialiserJSON(data["cartes"]);
     for(auto i = 0;i<5;i++) {
         jeu.getPlateauCentral().ajouterGroupe((jeu.getSac().piocher()));
+    }
+    
+    for(auto i = 0;i<5;i++) {
+        jeu.piocherCarteAnimal();
     }
     std::cout << "\nLa partie commence !\n";
 

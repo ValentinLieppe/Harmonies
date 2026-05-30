@@ -36,5 +36,6 @@ public:
         return nom_ == other.nom_;
     }
 };
+std::ostream& operator<<(std::ostream& os, const CarteAnimal& ca);
 
 #endif // CARTE_ANIMAL_H

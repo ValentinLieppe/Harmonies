@@ -2,6 +2,8 @@
 #define PIOCHE_ANIMAL_H
 
 #include <vector>
+#include <algorithm>
+#include <random>
 
 #include "carte_animal.h"
 
@@ -18,6 +20,18 @@ public:
     static PiocheAnimal& getInstance() {
         static PiocheAnimal instance;
         return instance;
+    }
+    void initialiserJSON(const json& data) {
+        if (!data.is_array()) {
+            throw std::invalid_argument("initialiserJSON attend un tableau JSON");
+        }
+        cartesCachees_.clear();
+        for (const auto& element : data) {
+            cartesCachees_.emplace_back(element);
+        }
+        std::random_device rd;
+        std::mt19937 g(rd());
+        std::shuffle(cartesCachees_.begin(), cartesCachees_.end(), g);
     }
     
     std::vector<CarteAnimal>& getCartes() { return cartesCachees_; }
@@ -38,3 +52,4 @@ public:
 };
 
 #endif // PIOCHE_ANIMAL_H
+

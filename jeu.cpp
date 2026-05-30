@@ -147,6 +147,7 @@ void Jeu::jouerTour(Joueur& joueur) {
     
     // joueur place les jetons
     
+    
     for (const auto& jeton : groupeChoisi.getJetons()) {
         
         int q, r, s;
@@ -182,19 +183,66 @@ void Jeu::jouerTour(Joueur& joueur) {
             
             caseModifiable->ajouterJeton(jeton);
         }
-        
-        // Faudra ajouter la vérification que les jetons sont placés "correctement" => pas de troncs au dessus d'une feuille etccc
-        
-        // A finir : action facultative : piocher une carte animale et éventuellement poser des cubes
+    }
+    
         
         
-        plateauCentral_.getGroupesJetons().erase(plateauCentral_.getGroupesJetons().begin() + choixGroupe);
-        
-        if (!sac_.estVide()) {
-            plateauCentral_.ajouterGroupe(sac_.piocher());
+    //piocher carte animal
+    char prendreCarte;
+
+    std::cout << "\nVoulez-vous prendre une carte animal ? (o/n) : ";
+    std::cin >> prendreCarte;
+
+    if (prendreCarte == 'o' || prendreCarte == 'O') {
+
+        if (joueur.getCartesActives().size() < 4 &&
+            !cartesAnimauxVisibles_.empty()) {
+
+            std::cout << "\nCartes disponibles :\n";
+
+            for (size_t i = 0; i < cartesAnimauxVisibles_.size(); ++i) {
+                std::cout << i << " : " << cartesAnimauxVisibles_[i] << "\n";
+            }
+
+            int choixCarte;
+
+            std::cout << " \nChoix : ";
+            std::cin >> choixCarte;
+
+            if (choixCarte >= 0 &&
+                choixCarte < cartesAnimauxVisibles_.size()) {
+
+                joueur.ajouterCarteActive(cartesAnimauxVisibles_[choixCarte]);
+
+                cartesAnimauxVisibles_.erase(cartesAnimauxVisibles_.begin() + choixCarte);
+
+                if (!piocheAnimaux_.estVide()) {
+                    cartesAnimauxVisibles_.push_back(piocheAnimaux_.piocher());
+                }
+            }
         }
-        
-        std::cout << "\nFin du tour de "
-        << joueur.getNom() << "\n";
+        else {
+            std::cout << "\nIl n'y a aucune carte animal disponible\n";
+        }
+    }
+
+    plateauCentral_.getGroupesJetons().erase(plateauCentral_.getGroupesJetons().begin() + choixGroupe);
+    
+    if (!sac_.estVide()) {
+        plateauCentral_.ajouterGroupe(sac_.piocher());
+    }
+    
+    std::cout << "\nFin du tour de "
+    << joueur.getNom() << "\n";
+}
+
+
+
+void Jeu::piocherCarteAnimal() {
+    if (!piocheAnimaux_.estVide()) {
+        CarteAnimal carte = piocheAnimaux_.piocher();
+        cartesAnimauxVisibles_.push_back(carte);
+    } else {
+        std::cout << "Pioche de cartes animaux vide : aucune carte à piocher." << std::endl;
     }
 }

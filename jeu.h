@@ -49,6 +49,8 @@ public:
 
     PiocheAnimal& getPiocheAnimaux();
     const PiocheAnimal& getPiocheAnimaux() const;
+    void piocherCarteAnimal();
+
 
     const std::vector<CarteAnimal>& getCartesAnimauxVisibles() const;
     std::vector<CarteAnimal>& getCartesAnimauxVisibles();

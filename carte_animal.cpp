@@ -26,7 +26,7 @@ CarteAnimal::CarteAnimal(const json& data){
         }
 
         // Recuperation des points
-        std::vector<size_t> points = data["points"].get<std::vector<size_t>>();
+        std::vector<size_t> points = data["pointhttps://github.com/ValentinLieppe/Harmonies/pull/40/conflict?name=carte_animal.cpp&base_oid=ba8b33f384c87074bd02ab2333f15e20d062827e&head_oid=772b490ce4ba007c904916d0bd9128db294d8c1bs"].get<std::vector<size_t>>();
 
         // Verification de la validite des points
         if (points.empty()) {
@@ -45,4 +45,11 @@ CarteAnimal::CarteAnimal(const json& data){
 
         // Recuperation du motif par constructeur de motif
         motif_ = Motif(data["motif"].get<json>());
+}
+
+
+
+std::ostream& operator<<(std::ostream& os, const CarteAnimal& ca) {
+    os << ca.getNom();
+    return os;
 }
