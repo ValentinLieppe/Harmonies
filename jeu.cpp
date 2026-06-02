@@ -462,5 +462,12 @@ void Jeu::reprendrePartie() {
     }
 
     std::cout << "\nPartie reprise depuis sauvegarde_partie.json\n";
+void Jeu::piocherCarteAnimal() {
+    if (!piocheAnimaux_.estVide()) {
+        CarteAnimal carte = piocheAnimaux_.piocher();
+        cartesAnimauxVisibles_.push_back(carte);
+    } else {
+        std::cout << "Pioche de cartes animaux vide : aucune carte à piocher." << std::endl;
+    }
 }
 
