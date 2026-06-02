@@ -8,8 +8,8 @@
 #include "joueur.h"
 #include "plateau_central.h"
 #include "sac.h"
-//#include "pioche_animal.h"
-//#include "carte_animal.h"
+#include "pioche_animal.h"
+#include "carte_animal.h"
 
 
 class Jeu {
@@ -49,6 +49,8 @@ public:
 
     PiocheAnimal& getPiocheAnimaux();
     const PiocheAnimal& getPiocheAnimaux() const;
+    void piocherCarteAnimal();
+
 
     const std::vector<CarteAnimal>& getCartesAnimauxVisibles() const;
     std::vector<CarteAnimal>& getCartesAnimauxVisibles();
@@ -58,8 +60,19 @@ public:
     void ajouterCarteVisible(const CarteAnimal& carte);
 
     void initialisationDesJoueurs();
-    void ordreJoueurs()
+    void ordreJoueurs();
+    
+    void jouerTour(Joueur& joueur);
+    
+    bool conditionFinPartie() const;
+
+    void sauvegarderPartie() const;
+
+    bool demanderSauvegardeEtQuitter(const Joueur& joueur) const;
+
+    void reprendrePartie();
 };
+
 
 
 #endif

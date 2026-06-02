@@ -1,4 +1,9 @@
 #include "jeu.h"
+#include <unordered_set>
+#include <fstream>
+#include "include/json.hpp"
+
+using json = nlohmann::json;
 
 void Jeu::initialiser(const std::vector<Joueur>& joueurs,
                       const std::vector<CarteAnimal>& cartesAnimauxVisibles) {
@@ -59,31 +64,43 @@ size_t Jeu::getNombreJoueurs() const {
 }
 
 void Jeu::initialisationDesJoueurs() {
-    std::string nom;
+    /* Cette méthode demande le nombre de joueurs, et ensuite demande leur nom.*/
 
-    std::cout << "Je vous prie d'entrer le nom des joueurs de gauche vers la droite. (4 joueurs maximum)" << std::endl;
-
-    // Recuperation des noms des joueurs
-    while(this->getNombreJoueurs() < 4) {
-        std::cout << "Entrez le nom du joueur " << this->getNombreJoueurs() + 1 << " : ";
-        std::cin >> nom;
-
-        // Ajout du joueur à la liste des joueurs
-        joueurs_.push_back(Joueur(nom));
+    // Demande du nombre de joueurs
+    size_t nombre_joueurs_voulus = 0;
+    std::cout << "Combien de joueurs vont participer ? (min:1 | max:4) : ";
+    std::cin >> nombre_joueurs_voulus;
+    if (nombre_joueurs_voulus < 1 || nombre_joueurs_voulus > 4) {
+        std::cout << "Nombre de joueurs invalide. Veuillez entrer un nombre entre 1 et 4." << std::endl;
+        initialisationDesJoueurs();
+        return;
     }
 
-    // Verification que les joueurs n'ont pas le même nom
-    unordered_set<int> seen;
-    for (const auto& element : v) {
-        if (seen.count(element) > 0) {
-            return true;
+    // Demande des noms des joueurs
+    std::string nom;
+    std::cout << "Je vous prie d'entrer le nom des joueurs de gauche vers la droite. (" << nombre_joueurs_voulus << " joueurs)" << std::endl;
+    joueurs_.clear();
+
+    while (nombre_joueurs_voulus != 0) {
+        std::cout << "Entrez le nom du joueur " << this->getNombreJoueurs() + 1 << " : ";
+        std::cin >> nom;
+        // Ajout du joueur à la liste des joueurs
+        joueurs_.push_back(Joueur(nom, PlateauPersonnel()));
+        nombre_joueurs_voulus--;
+    }
+    // Vérification que les joueurs n'ont pas le même nom
+    std::unordered_set<std::string> seen;
+    for (const auto& joueur : joueurs_) {
+        if (!seen.insert(joueur.getNom()).second) {
+            std::cout << "Deux joueurs ne peuvent pas avoir le même nom. Recommencez l'inscription." << std::endl;
+            initialisationDesJoueurs();
+            return;
         }
-        seen.insert(element);
     }
 }
 
 void Jeu::ordreJoueurs() {
-    // cette fonction va permettre de déterminer l'ordre des joueurs en fonction de la question suivante : 
+    // cette fonction va permettre de déterminer l'ordre des joueurs en fonction de la question suivante :
     // "Qui est le dernier d'entre vous à avoir vu un beau paysage ?"
     // et reordonne le vector ordre pour avoir les joueurs dans le bon ordre de jeu
     std::cout << "Qui est le dernier d'entre vous à avoir vu un beau paysage ? (Entrez le nom du joueur) : ";
@@ -98,7 +115,352 @@ void Jeu::ordreJoueurs() {
         }
     }
 
-
-
-
+    std::rotate(joueurs_.begin(), joueurs_.begin() + indice, joueurs_.end());
 }
+
+void Jeu::jouerTour(Joueur& joueur) {
+    
+    std::cout << "\n===== Tour de " << joueur.getNom() << " =====\n";
+    
+    // affichage plateau central
+    std::cout << "\nGroupes disponibles :\n";
+    
+    const auto& groupes = plateauCentral_.getGroupesJetons();
+    
+    for (size_t i = 0; i < groupes.size(); ++i) {
+        std::cout << i << " : ";
+        
+        for (const auto& jeton : groupes[i].getJetons()) {
+            std::cout << jeton << " ";
+        }
+        
+        std::cout << "\n";
+    }
+    
+    // joueur choisit un groupe de jeton à piocher (action obligatoire)
+    
+    int choixGroupe;
+    
+    do {
+        std::cout << "\nChoisissez un groupe de jetons : ";
+        std::cin >> choixGroupe;
+    }
+    while (choixGroupe < 0 || choixGroupe >= groupes.size());
+    
+    GroupeJetons groupeChoisi = groupes[choixGroupe];
+    
+    // joueur place les jetons
+    
+    
+    for (const auto& jeton : groupeChoisi.getJetons()) {
+        
+        int q, r, s;
+        
+        std::cout << "\nPlacement du jeton ";
+        
+        std::cout << jeton << "\n";
+        
+        std::cout << "Coord q r s : ";
+        std::cin >> q >> r >> s;
+        
+        Hex position(q, r, s);
+        
+        const Case* c = joueur.getPlateau().trouverCase(q, r, s);
+        
+        if (c == nullptr) {
+            
+            Case nouvelleCase;
+            nouvelleCase.ajouterJeton(jeton);
+            
+            PlateauPersonnel& plateau =
+            const_cast<PlateauPersonnel&>(joueur.getPlateau());
+            
+            plateau.ajouterCase(nouvelleCase);
+            
+        } else {
+            
+            PlateauPersonnel& plateau =
+            const_cast<PlateauPersonnel&>(joueur.getPlateau());
+            
+            Case* caseModifiable =
+            const_cast<Case*>(plateau.trouverCase(q, r, s));
+            
+            caseModifiable->ajouterJeton(jeton);
+        }
+    }
+    
+        
+        
+    //piocher carte animal
+    char prendreCarte;
+
+    std::cout << "\nVoulez-vous prendre une carte animal ? (o/n) : ";
+    std::cin >> prendreCarte;
+
+    if (prendreCarte == 'o' || prendreCarte == 'O') {
+
+        if (joueur.getCartesActives().size() < 4 &&
+            !cartesAnimauxVisibles_.empty()) {
+
+            std::cout << "\nCartes disponibles :\n";
+
+            for (size_t i = 0; i < cartesAnimauxVisibles_.size(); ++i) {
+                std::cout << i << " : " << cartesAnimauxVisibles_[i] << "\n";
+            }
+
+            int choixCarte;
+
+            std::cout << " \nChoix : ";
+            std::cin >> choixCarte;
+
+            if (choixCarte >= 0 &&
+                choixCarte < cartesAnimauxVisibles_.size()) {
+
+                joueur.ajouterCarteActive(cartesAnimauxVisibles_[choixCarte]);
+
+                cartesAnimauxVisibles_.erase(cartesAnimauxVisibles_.begin() + choixCarte);
+
+                if (!piocheAnimaux_.estVide()) {
+                    cartesAnimauxVisibles_.push_back(piocheAnimaux_.piocher());
+                }
+            }
+        }
+        else {
+            std::cout << "\nIl n'y a aucune carte animal disponible\n";
+        }
+    }
+
+    plateauCentral_.getGroupesJetons().erase(plateauCentral_.getGroupesJetons().begin() + choixGroupe);
+    
+    if (!sac_.estVide()) {
+        plateauCentral_.ajouterGroupe(sac_.piocher());
+    }
+    
+    std::cout << "\nFin du tour de "
+    << joueur.getNom() << "\n";
+}
+
+
+
+void Jeu::piocherCarteAnimal() {
+    if (!piocheAnimaux_.estVide()) {
+        CarteAnimal carte = piocheAnimaux_.piocher();
+        cartesAnimauxVisibles_.push_back(carte);
+    } else {
+        std::cout << "Pioche de cartes animaux vide : aucune carte à piocher." << std::endl;
+    }
+}
+
+bool Jeu::conditionFinPartie() const {
+    if (sac_.estVide()) {
+        std::cout << "\nFin de partie : le sac est vide.\n";
+        return true;
+    }
+
+    for (const Joueur& joueur : joueurs_) {
+        if (joueur.getPlateau().aDeuxCasesLibresOuMoins()) {
+            std::cout << "\nFin de partie : "
+                      << joueur.getNom()
+                      << " a 2 cases libres ou moins.\n";
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void Jeu::sauvegarderPartie() const {
+    json sauvegarde;
+
+    sauvegarde["joueurs"] = json::array();
+
+    for (const Joueur& joueur : joueurs_) {
+        json joueurJson;
+
+        joueurJson["nom"] = joueur.getNom();
+        joueurJson["plateau"] = json::array();
+        joueurJson["cartesActives"] = json::array();
+
+        for (const CarteAnimal& carte : joueur.getCartesActives()) {
+            joueurJson["cartesActives"].push_back(carte.getNom());
+        }
+
+        for (const auto& pair : joueur.getPlateau().getCases()) {
+            const Hex& position = pair.first;
+            const Case& casePlateau = pair.second;
+
+            json caseJson;
+
+            caseJson["q"] = position.getQ();
+            caseJson["r"] = position.getR();
+            caseJson["s"] = position.getS();
+
+            caseJson["jetons"] = json::array();
+
+            for (const Jeton& jeton : casePlateau.getPileJetons()) {
+                caseJson["jetons"].push_back(
+                    static_cast<int>(jeton.getCouleur())
+                );
+            }
+
+            joueurJson["plateau"].push_back(caseJson);
+        }
+
+        sauvegarde["joueurs"].push_back(joueurJson);
+    }
+
+    sauvegarde["sac"] = json::array();
+
+    for (const Jeton& jeton : sac_.getJetons()) {
+        sauvegarde["sac"].push_back(
+            static_cast<int>(jeton.getCouleur())
+        );
+    }
+
+    sauvegarde["plateauCentral"] = json::array();
+    sauvegarde["cartesAnimauxVisibles"] = json::array();
+
+    for (const CarteAnimal& carte : cartesAnimauxVisibles_) {
+        sauvegarde["cartesAnimauxVisibles"].push_back(carte.getNom());
+    }
+
+    for (const GroupeJetons& groupe : plateauCentral_.getGroupesJetons()) {
+        json groupeJson = json::array();
+
+        for (const Jeton& jeton : groupe.getJetons()) {
+            groupeJson.push_back(
+                static_cast<int>(jeton.getCouleur())
+            );
+        }
+
+        sauvegarde["plateauCentral"].push_back(groupeJson);
+    }
+
+    std::ofstream fichier("sauvegarde_partie.json");
+
+    if (!fichier) {
+        std::cerr << "Erreur : impossible de créer le fichier de sauvegarde.\n";
+        return;
+    }
+
+    fichier << sauvegarde.dump(4);
+
+    std::cout << "\nPartie sauvegardée dans sauvegarde_partie.json\n";
+}
+
+bool Jeu::demanderSauvegardeEtQuitter(const Joueur& joueur) const {
+    char reponse;
+
+    std::cout << "\n" << joueur.getNom()
+              << ", voulez-vous sauvegarder et quitter ? (o/n) : ";
+    std::cin >> reponse;
+
+    if (reponse == 'o' || reponse == 'O') {
+        sauvegarderPartie();
+        return true;
+    }
+
+    return false;
+}
+
+void Jeu::reprendrePartie() {
+    std::ifstream fichier("sauvegarde_partie.json");
+
+    if (!fichier) {
+        std::cerr << "Aucune sauvegarde trouvée.\n";
+        return;
+    }
+
+    json sauvegarde;
+    fichier >> sauvegarde;
+    std::ifstream fichierCartes("data/cartes_animal.json");
+
+    std::ifstream fichierCartes("data/cartes_animal.json");
+
+    if (!fichierCartes) {
+        std::cerr << "Erreur : impossible d'ouvrir data/cartes_animal.json\n";
+        return;
+    }
+
+    json dataCartes;
+    fichierCartes >> dataCartes;
+
+    joueurs_.clear();
+
+    for (const auto& joueurJson : sauvegarde["joueurs"]) {
+        std::string nom = joueurJson["nom"];
+
+        PlateauPersonnel plateau;
+
+        for (const auto& caseJson : joueurJson["plateau"]) {
+            int q = caseJson["q"];
+            int r = caseJson["r"];
+            int s = caseJson["s"];
+
+            Case c(q, r, s);
+
+            for (int couleurInt : caseJson["jetons"]) {
+                Jeton jeton(static_cast<Couleur>(couleurInt));
+                c.ajouterJeton(jeton);
+            }
+
+            plateau.ajouterCase(c);
+        }
+
+    Joueur joueur(nom, plateau);
+
+    if (joueurJson.contains("cartesActives")) {
+        for (const auto& nomCarteJson : joueurJson["cartesActives"]) {
+            std::string nomCarte = nomCarteJson;
+
+            for (const auto& carteJson : dataCartes["cartes"]) {
+                CarteAnimal carte(carteJson);
+
+                if (carte.getNom() == nomCarte) {
+                    joueur.ajouterCarteActive(carte);
+                    break;
+                }
+            }
+        }
+    }
+
+    joueurs_.push_back(joueur);
+        }
+
+    for (int couleurInt : sauvegarde["sac"]) {
+        Jeton jeton(static_cast<Couleur>(couleurInt));
+        sac_.ajouterJeton(jeton);
+    }
+
+    for (const auto& groupeJson : sauvegarde["plateauCentral"]) {
+        std::vector<Jeton> jetons;
+
+        for (int couleurInt : groupeJson) {
+            Jeton jeton(static_cast<Couleur>(couleurInt));
+            jetons.push_back(jeton);
+        }
+
+        GroupeJetons groupe(jetons);
+        plateauCentral_.ajouterGroupe(groupe);
+    }
+
+    cartesAnimauxVisibles_.clear();
+
+    if (sauvegarde.contains("cartesAnimauxVisibles")) {
+        for (const auto& nomCarteJson : sauvegarde["cartesAnimauxVisibles"]) {
+            std::string nomCarte = nomCarteJson;
+
+            for (const auto& carteJson : dataCartes["cartes"]) {
+                CarteAnimal carte(carteJson);
+
+                if (carte.getNom() == nomCarte) {
+                    cartesAnimauxVisibles_.push_back(carte);
+                    break;
+                }
+            }
+        }
+    }
+
+    std::cout << "\nPartie reprise depuis sauvegarde_partie.json\n";
+}
+
