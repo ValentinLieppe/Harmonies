@@ -63,6 +63,14 @@ public:
     void ordreJoueurs();
     
     void jouerTour(Joueur& joueur);
+    
+    bool conditionFinPartie() const;
+
+    void sauvegarderPartie() const;
+
+    bool demanderSauvegardeEtQuitter(const Joueur& joueur) const;
+
+    void reprendrePartie();
 };
 
 

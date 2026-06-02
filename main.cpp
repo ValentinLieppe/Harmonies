@@ -7,44 +7,73 @@ using json = nlohmann::json;
 
 int main() {
     std::cout << "--- Bienvenue dans Harmonies (version console) ! ---\n";
+
     Jeu& jeu = Jeu::getInstance();
-    jeu.initialisationDesJoueurs();
-    if(jeu.getNombreJoueurs() !=1)
-        jeu.ordreJoueurs();
-    jeu.getSac().initialiser();
-    std::ifstream fichier("data/cartes_animal.json");
-    if (!fichier) {
-        std::cerr << "Erreur : le fichier data/cartes_animal.json est introuvable ou illisible." << std::endl;
-        return 1;
+
+    char choix;
+
+    std::cout << "\n1. Nouvelle partie\n";
+    std::cout << "2. Reprendre la partie sauvegardee\n";
+    std::cout << "Choix : ";
+    std::cin >> choix;
+
+    if (choix == '2') {
+        jeu.reprendrePartie();
+    } else {
+        jeu.initialisationDesJoueurs();
+
+        if (jeu.getNombreJoueurs() != 1)
+            jeu.ordreJoueurs();
+
+        jeu.getSac().initialiser();
+
+        std::ifstream fichier("data/cartes_animal.json");
+
+        if (!fichier) {
+            std::cerr << "Erreur : le fichier data/cartes_animal.json est introuvable ou illisible." << std::endl;
+            return 1;
+        }
+
+        json data;
+        fichier >> data;
+
+        jeu.getPiocheAnimaux().initialiserJSON(data["cartes"]);
+
+        for (auto i = 0; i < 5; i++) {
+            jeu.getPlateauCentral().ajouterGroupe(jeu.getSac().piocher());
+        }
+
+        for (auto i = 0; i < 5; i++) {
+            jeu.piocherCarteAnimal();
+        }
     }
-    json data;
-    fichier >> data;
-    jeu.getPiocheAnimaux().initialiserJSON(data["cartes"]);
-    for(auto i = 0;i<5;i++) {
-        jeu.getPlateauCentral().ajouterGroupe((jeu.getSac().piocher()));
-    }
-    
-    for(auto i = 0;i<5;i++) {
-        jeu.piocherCarteAnimal();
-    }
+
     std::cout << "\nLa partie commence !\n";
 
     bool enCours = true;
     int tour = 1;
+
     while (enCours) {
         std::cout << "\n--- Tour " << tour << " ---\n";
-        for (const auto& joueur : jeu.getJoueurs()) {
+
+        for (Joueur& joueur : jeu.getJoueurs()) {
             std::cout << "C'est au tour de " << joueur.getNom() << " !\n";
             joueur.getPlateau().afficherPlateauPersonnelConsole();
-            jeu.jouerTour(const_cast<Joueur&>(joueur));
+
+            if (jeu.demanderSauvegardeEtQuitter(joueur)) {
+                enCours = false;
+                break;
+            }
+
+            jeu.jouerTour(joueur);
+
+            if (jeu.conditionFinPartie()) {
+                enCours = false;
+                break;
+            }
         }
 
-        std::cout << "Voulez-vous continuer la partie ? (o/n) : ";
-        char reponse;
-        std::cin >> reponse;
-        if (reponse == 'n' || reponse == 'N') {
-            enCours = false;
-        } else {
+        if (enCours) {
             ++tour;
         }
     }

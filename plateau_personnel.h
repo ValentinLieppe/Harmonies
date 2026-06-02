@@ -49,5 +49,9 @@ public:
     }
     
     void afficherPlateauPersonnelConsole() const;
+
+    int compterCasesInoccupees() const;
+
+    bool aDeuxCasesLibresOuMoins() const; 
 };
 #endif

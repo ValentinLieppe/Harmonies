@@ -59,6 +59,27 @@ void PlateauPersonnel::afficherPlateauPersonnelConsole() const {
         std::cout << str;
         std::cout << "\n";
         std::cout << "---------------------------------------------------\n";
+    } 
+
+
+}
+
+int PlateauPersonnel::compterCasesInoccupees() const {
+    int compteur = 0;
+
+    for (const auto& pair : cases_) {
+        const Case& c = pair.second;
+
+        if (c.getPileJetons().empty()) {
+            compteur++;
+        }
+    }
+
+    return compteur;
+}
+
+bool PlateauPersonnel::aDeuxCasesLibresOuMoins() const {
+    return compterCasesInoccupees() <= 2;
     }
 
 
