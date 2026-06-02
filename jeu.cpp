@@ -251,6 +251,7 @@ void Jeu::piocherCarteAnimal() {
     }
 }
 
+
 bool Jeu::conditionFinPartie() const {
     if (sac_.estVide()) {
         std::cout << "\nFin de partie : le sac est vide.\n";
@@ -365,94 +366,93 @@ bool Jeu::demanderSauvegardeEtQuitter(const Joueur& joueur) const {
 
 void Jeu::reprendrePartie() {
     std::ifstream fichier("sauvegarde_partie.json");
-
+    
     if (!fichier) {
         std::cerr << "Aucune sauvegarde trouvée.\n";
         return;
     }
-
+    
     json sauvegarde;
     fichier >> sauvegarde;
     std::ifstream fichierCartes("data/cartes_animal.json");
-
-    std::ifstream fichierCartes("data/cartes_animal.json");
-
+    
+    
     if (!fichierCartes) {
         std::cerr << "Erreur : impossible d'ouvrir data/cartes_animal.json\n";
         return;
     }
-
+    
     json dataCartes;
     fichierCartes >> dataCartes;
-
+    
     joueurs_.clear();
-
+    
     for (const auto& joueurJson : sauvegarde["joueurs"]) {
         std::string nom = joueurJson["nom"];
-
+        
         PlateauPersonnel plateau;
-
+        
         for (const auto& caseJson : joueurJson["plateau"]) {
             int q = caseJson["q"];
             int r = caseJson["r"];
             int s = caseJson["s"];
-
+            
             Case c(q, r, s);
-
+            
             for (int couleurInt : caseJson["jetons"]) {
                 Jeton jeton(static_cast<Couleur>(couleurInt));
                 c.ajouterJeton(jeton);
             }
-
+            
             plateau.ajouterCase(c);
         }
-
-    Joueur joueur(nom, plateau);
-
-    if (joueurJson.contains("cartesActives")) {
-        for (const auto& nomCarteJson : joueurJson["cartesActives"]) {
-            std::string nomCarte = nomCarteJson;
-
-            for (const auto& carteJson : dataCartes["cartes"]) {
-                CarteAnimal carte(carteJson);
-
-                if (carte.getNom() == nomCarte) {
-                    joueur.ajouterCarteActive(carte);
-                    break;
+        
+        Joueur joueur(nom, plateau);
+        
+        if (joueurJson.contains("cartesActives")) {
+            for (const auto& nomCarteJson : joueurJson["cartesActives"]) {
+                std::string nomCarte = nomCarteJson;
+                
+                for (const auto& carteJson : dataCartes["cartes"]) {
+                    CarteAnimal carte(carteJson);
+                    
+                    if (carte.getNom() == nomCarte) {
+                        joueur.ajouterCarteActive(carte);
+                        break;
+                    }
                 }
             }
         }
+        
+        joueurs_.push_back(joueur);
     }
-
-    joueurs_.push_back(joueur);
-        }
-
+    
     for (int couleurInt : sauvegarde["sac"]) {
         Jeton jeton(static_cast<Couleur>(couleurInt));
         sac_.ajouterJeton(jeton);
     }
-
+    
     for (const auto& groupeJson : sauvegarde["plateauCentral"]) {
         std::vector<Jeton> jetons;
-
+        
         for (int couleurInt : groupeJson) {
             Jeton jeton(static_cast<Couleur>(couleurInt));
             jetons.push_back(jeton);
         }
-
+        
         GroupeJetons groupe(jetons);
         plateauCentral_.ajouterGroupe(groupe);
     }
-
+    
     cartesAnimauxVisibles_.clear();
-
+    
     if (sauvegarde.contains("cartesAnimauxVisibles")) {
         for (const auto& nomCarteJson : sauvegarde["cartesAnimauxVisibles"]) {
             std::string nomCarte = nomCarteJson;
-
+            
             for (const auto& carteJson : dataCartes["cartes"]) {
                 CarteAnimal carte(carteJson);
-
+                
                 if (carte.getNom() == nomCarte) {
                     cartesAnimauxVisibles_.push_back(carte);
                     break;
@@ -460,14 +460,7 @@ void Jeu::reprendrePartie() {
             }
         }
     }
-
+    
     std::cout << "\nPartie reprise depuis sauvegarde_partie.json\n";
-void Jeu::piocherCarteAnimal() {
-    if (!piocheAnimaux_.estVide()) {
-        CarteAnimal carte = piocheAnimaux_.piocher();
-        cartesAnimauxVisibles_.push_back(carte);
-    } else {
-        std::cout << "Pioche de cartes animaux vide : aucune carte à piocher." << std::endl;
-    }
 }
 
