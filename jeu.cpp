@@ -152,41 +152,56 @@ void Jeu::jouerTour(Joueur& joueur) {
     // joueur place les jetons
     
     
-    for (const auto& jeton : groupeChoisi.getJetons()) {
-        
-        int q, r, s;
-        
-        std::cout << "\nPlacement du jeton ";
-        
-        std::cout << jeton << "\n";
-        
-        std::cout << "Coord q r s : ";
-        std::cin >> q >> r >> s;
-        
-        Hex position(q, r, s);
-        
-        const Case* c = joueur.getPlateau().trouverCase(q, r, s);
-        
-        if (c == nullptr) {
-            
-            Case nouvelleCase;
-            nouvelleCase.ajouterJeton(jeton);
-            
-            PlateauPersonnel& plateau =
-            const_cast<PlateauPersonnel&>(joueur.getPlateau());
-            
-            plateau.ajouterCase(nouvelleCase);
-            
-        } else {
-            
-            PlateauPersonnel& plateau =
-            const_cast<PlateauPersonnel&>(joueur.getPlateau());
-            
-            Case* caseModifiable =
-            const_cast<Case*>(plateau.trouverCase(q, r, s));
-            
-            caseModifiable->ajouterJeton(jeton);
+    std::vector<Jeton> jetonsRestants = groupeChoisi.getJetons();
+
+    while (!jetonsRestants.empty()) {
+        std::cout << "\nJetons restants a placer :\n";
+
+        for (size_t i = 0; i < jetonsRestants.size(); ++i) {
+            std::cout << i << " : " << jetonsRestants[i] << "\n";
         }
+
+        int choixJeton;
+
+        do {
+            std::cout << "\nChoisissez le jeton a placer : ";
+            std::cin >> choixJeton;
+
+            if (choixJeton < 0 || choixJeton >= jetonsRestants.size()) {
+                std::cout << "Choix invalide. Reessayez.\n";
+            }
+
+        } while (choixJeton < 0 || choixJeton >= jetonsRestants.size());
+
+        Jeton jetonChoisi = jetonsRestants[choixJeton];
+
+        bool placementValide = false;
+
+        while (!placementValide) {
+            int q, r, s;
+
+            std::cout << "\nPlacement du jeton " << jetonChoisi << "\n";
+            std::cout << "Coord q r s : ";
+            std::cin >> q >> r >> s;
+
+            PlateauPersonnel& plateau = joueur.getPlateau();
+
+            Case* caseModifiable = plateau.trouverCase(q, r, s);
+
+            if (caseModifiable == nullptr) {
+                std::cout << "Erreur : cette case n'existe pas sur le plateau. Reessayez.\n";
+            } else {
+                try {
+                    caseModifiable->ajouterJeton(jetonChoisi);
+                    placementValide = true;
+                } catch (const std::exception& e) {
+                    std::cout << "Placement impossible : " << e.what() << "\n";
+                    std::cout << "Veuillez choisir une autre case.\n";
+                }
+            }
+        }
+
+        jetonsRestants.erase(jetonsRestants.begin() + choixJeton);
     }
     
         
