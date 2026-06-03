@@ -19,6 +19,7 @@ private:
     Sac& sac_;                          // référence au sac de jetons    
     PiocheAnimal& piocheAnimaux_;       // référence à la pioche de cartes animal
     std::vector<CarteAnimal> cartesAnimauxVisibles_;
+    bool modeSolo_ = false;
 
     Jeu()
         : plateauCentral_(PlateauCentral::getInstance()),
@@ -71,6 +72,12 @@ public:
     bool demanderSauvegardeEtQuitter(const Joueur& joueur) const;
 
     void reprendrePartie();
+
+    bool estModeSolo() const { return modeSolo_; }
+
+    void setModeSolo(bool mode) { modeSolo_ = mode; }
+
+    void gererFinTourSolo(bool carteAnimalPrise);
 };
 
 

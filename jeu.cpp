@@ -97,6 +97,7 @@ void Jeu::initialisationDesJoueurs() {
             return;
         }
     }
+    modeSolo_ = (joueurs_.size() == 1);
 }
 
 void Jeu::ordreJoueurs() {
@@ -207,6 +208,7 @@ void Jeu::jouerTour(Joueur& joueur) {
         
         
     //piocher carte animal
+    bool carteAnimalPrise = false;
     char prendreCarte;
 
     std::cout << "\nVoulez-vous prendre une carte animal ? (o/n) : ";
@@ -232,6 +234,7 @@ void Jeu::jouerTour(Joueur& joueur) {
                 choixCarte < cartesAnimauxVisibles_.size()) {
 
                 joueur.ajouterCarteActive(cartesAnimauxVisibles_[choixCarte]);
+                carteAnimalPrise = true;
 
                 cartesAnimauxVisibles_.erase(cartesAnimauxVisibles_.begin() + choixCarte);
 
@@ -245,14 +248,28 @@ void Jeu::jouerTour(Joueur& joueur) {
         }
     }
 
-    plateauCentral_.getGroupesJetons().erase(plateauCentral_.getGroupesJetons().begin() + choixGroupe);
-    
-    if (!sac_.estVide()) {
-        plateauCentral_.ajouterGroupe(sac_.piocher());
+    plateauCentral_.getGroupesJetons().erase(
+        plateauCentral_.getGroupesJetons().begin() + choixGroupe
+    );
+
+    if (modeSolo_) {
+
+        gererFinTourSolo(carteAnimalPrise);
+
     }
-    
-    std::cout << "\nFin du tour de "
-    << joueur.getNom() << "\n";
+    else {
+
+        if (!sac_.estVide()) {
+
+            try {
+                plateauCentral_.ajouterGroupe(
+                    sac_.piocher()
+                );
+            }
+            catch (...) {
+            }
+        }
+    }
 }
 
 
@@ -477,5 +494,70 @@ void Jeu::reprendrePartie() {
     }
 
     std::cout << "\nPartie reprise depuis sauvegarde_partie.json\n";
+}
+
+void Jeu::gererFinTourSolo(bool carteAnimalPrise) {
+
+    plateauCentral_.getGroupesJetons().clear();
+
+    for (int i = 0; i < 3; i++) {
+
+        if (!sac_.estVide()) {
+
+            try {
+                plateauCentral_.ajouterGroupe(
+                    sac_.piocher()
+                );
+            }
+            catch (...) {
+                break;
+            }
+        }
+    }
+
+    if (!carteAnimalPrise &&
+        !cartesAnimauxVisibles_.empty() &&
+        !piocheAnimaux_.estVide()) {
+
+        char reponse;
+
+        std::cout
+            << "\nVoulez-vous remplacer une carte animal visible ? (o/n) : ";
+
+        std::cin >> reponse;
+
+        if (reponse == 'o' || reponse == 'O') {
+
+            for (size_t i = 0;
+                 i < cartesAnimauxVisibles_.size();
+                 ++i) {
+
+                std::cout
+                    << i
+                    << " : "
+                    << cartesAnimauxVisibles_[i]
+                    << "\n";
+            }
+
+            int choix;
+
+            std::cout
+                << "Choisissez la carte a remplacer : ";
+
+            std::cin >> choix;
+
+            if (choix >= 0 &&
+                choix < cartesAnimauxVisibles_.size()) {
+
+                cartesAnimauxVisibles_.erase(
+                    cartesAnimauxVisibles_.begin() + choix
+                );
+
+                cartesAnimauxVisibles_.push_back(
+                    piocheAnimaux_.piocher()
+                );
+            }
+        }
+    }
 }
 

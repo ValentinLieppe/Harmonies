@@ -28,6 +28,14 @@ struct Score {
     }
 };
 
+struct ResultatSolo {
+    int score = 0;
+    int etoilesScore = 0;
+    int etoilesFace = 0;
+    int etoilesNature = 0;
+    int etoilesTotales = 0;
+};
+
 class CalculateurScore {
 private:
     const PlateauPersonnel& plateau_;
@@ -63,6 +71,8 @@ private:
 
     int scoreRiviereSelonLongueur(int longueur) const;
 
+    int calculerEtoilesScoreSolo(int score) const;
+
 public:
     CalculateurScore(
         const PlateauPersonnel& plateau,
@@ -71,6 +81,8 @@ public:
     );
 
     Score calculerScoreTotal();
+
+    ResultatSolo calculerResultatSolo() const;
 };
 
 #endif
