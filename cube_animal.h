@@ -3,18 +3,31 @@
 #include "hex.h"
 #include "motif.h"
 #include "plateau_personnel.h"
-class CubeAnimal {
+
+class Cube {
 private:
     Hex emplacement_;
     Motif motif_;
 public:
-    CubeAnimal(const Hex& e = Hex()) : emplacement_(e) {}
-    ~CubeAnimal() = default;
+    Cube(const Hex& e = Hex()) : emplacement_(e) {}
+    ~Cube() = default;
     Motif getMotif() const { return motif_; }
     Hex getEmplacement() const { return emplacement_; }
     void setEmplacement(const Hex& e) { emplacement_ = e; }
-    bool estPlace() const { return false; }
+    virtual bool estPlace() const = 0;
     bool motifRespecte(const PlateauPersonnel& plateau, const Motif& motif, const Hex& origin);
     bool motifRespecteOrientation(const PlateauPersonnel& plateau,const Hex& origin);
+};
+
+class CubeAnimal : public Cube {
+public:
+    CubeAnimal(const Hex& e = Hex()) : Cube(e) {}
+    bool estPlace() const {return false;}
+};
+
+class CubeEsprit : public Cube {
+public:
+    CubeEsprit(const Hex& e = Hex()) : Cube(e) {}
+    bool estPlace() const {return false;}
 };
 #endif // CUBE_ANIMAL_H
