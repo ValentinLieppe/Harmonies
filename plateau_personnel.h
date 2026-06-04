@@ -44,6 +44,16 @@ public:
         return &it->second;
     }
 
+    Case* trouverCase(int q, int r, int s) {
+    auto it = cases_.find(Hex(q, r, s));
+
+    if (it == cases_.end()) {
+        return nullptr;
+    }
+
+    return &it->second;
+}
+
     const std::map<Hex, Case>& getCases() const {
         return cases_;
     }

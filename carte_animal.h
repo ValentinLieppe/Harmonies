@@ -24,13 +24,13 @@ public:
     explicit CarteAnimal(const json& data);
 
     const std::string& getNom() const { return nom_; }
-    int getNbCubes() const { return nombreCubesPoses_; }
+    size_t getNbCubes() const { return cubes_.size(); }
     const std::vector<size_t>& getPoints() const { return points_; }
     const Motif& getMotif() const { return motif_; }
     std::vector<CubeAnimal>& getCubes() { return cubes_; }
     void initialiserCubes() {}
-    bool estCompletee() const { return false; }
-    int nbCubesPoses() const { return 0; }
+    bool estCompletee() const { return nombreCubesPoses_ == getNbCubes(); }
+    int nbCubesPoses() const { return nombreCubesPoses_; }
     
     bool operator==(const CarteAnimal& other) const {
         return nom_ == other.nom_;

@@ -7,13 +7,17 @@ class CubeAnimal {
 private:
     Hex emplacement_;
     Motif motif_;
+    bool place_ = false;
 public:
     CubeAnimal(const Hex& e = Hex()) : emplacement_(e) {}
     ~CubeAnimal() = default;
     Motif getMotif() const { return motif_; }
     Hex getEmplacement() const { return emplacement_; }
-    void setEmplacement(const Hex& e) { emplacement_ = e; }
-    bool estPlace() const { return false; }
+    void setEmplacement(const Hex& e) {
+        emplacement_ = e;
+        place_ = true;
+    }
+    bool estPlace() const { return place_; }
     bool motifRespecte(const PlateauPersonnel& plateau, const Motif& motif, const Hex& origin);
     bool motifRespecteOrientation(const PlateauPersonnel& plateau,const Hex& origin);
 };

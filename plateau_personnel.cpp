@@ -80,7 +80,5 @@ int PlateauPersonnel::compterCasesInoccupees() const {
 
 bool PlateauPersonnel::aDeuxCasesLibresOuMoins() const {
     return compterCasesInoccupees() <= 2;
-    }
-
-
 }
+

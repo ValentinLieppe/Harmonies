@@ -152,46 +152,77 @@ void Jeu::jouerTour(Joueur& joueur) {
     // joueur place les jetons
     
     
-    for (const auto& jeton : groupeChoisi.getJetons()) {
-        
-        int q, r, s;
-        
-        std::cout << "\nPlacement du jeton ";
-        
-        std::cout << jeton << "\n";
-        
-        std::cout << "Coord q r s : ";
-        std::cin >> q >> r >> s;
-        
-        Hex position(q, r, s);
-        
-        const Case* c = joueur.getPlateau().trouverCase(q, r, s);
-        
-        if (c == nullptr) {
-            
-            Case nouvelleCase;
-            nouvelleCase.ajouterJeton(jeton);
-            
-            PlateauPersonnel& plateau =
-            const_cast<PlateauPersonnel&>(joueur.getPlateau());
-            
-            plateau.ajouterCase(nouvelleCase);
-            
-        } else {
-            
-            PlateauPersonnel& plateau =
-            const_cast<PlateauPersonnel&>(joueur.getPlateau());
-            
-            Case* caseModifiable =
-            const_cast<Case*>(plateau.trouverCase(q, r, s));
-            
-            caseModifiable->ajouterJeton(jeton);
+    std::vector<Jeton> jetonsRestants = groupeChoisi.getJetons();
+
+    while (!jetonsRestants.empty()) {
+        std::cout << "\nJetons restants a placer :\n";
+
+        for (size_t i = 0; i < jetonsRestants.size(); ++i) {
+            std::cout << i << " : " << jetonsRestants[i] << "\n";
         }
+
+        int choixJeton;
+
+        do {
+            std::cout << "\nChoisissez le jeton a placer : ";
+            std::cin >> choixJeton;
+
+            if (choixJeton < 0 || choixJeton >= jetonsRestants.size()) {
+                std::cout << "Choix invalide. Reessayez.\n";
+            }
+
+        } while (choixJeton < 0 || choixJeton >= jetonsRestants.size());
+
+        Jeton jetonChoisi = jetonsRestants[choixJeton];
+
+        bool placementValide = false;
+
+        while (!placementValide) {
+            int q, r, s;
+
+            std::cout << "\nPlacement du jeton " << jetonChoisi << "\n";
+            std::cout << "Coord q r s : ";
+            std::cin >> q >> r >> s;
+
+            PlateauPersonnel& plateau = joueur.getPlateau();
+            
+            if(q + r + s != 0) {
+                std::cout << "Coordonnées invalides";
+                continue;
+            }
+            
+
+            Case* caseModifiable = plateau.trouverCase(q, r, s);
+
+            if (caseModifiable == nullptr) {
+                std::cout << "Erreur : cette case n'existe pas sur le plateau. Reessayez.\n";
+            } else {
+                try {
+                    caseModifiable->ajouterJeton(jetonChoisi);
+                    placementValide = true;
+                } catch (const std::exception& e) {
+                    std::cout << "Placement impossible : " << e.what() << "\n";
+                    std::cout << "Veuillez choisir une autre case.\n";
+                }
+            }
+        }
+
+        jetonsRestants.erase(jetonsRestants.begin() + choixJeton);
     }
     
         
-        
-    //piocher carte animal
+    std::cout << "\nCartes animales actives :\n";
+    const auto& cartesActives = joueur.getCartesActives();
+    if (cartesActives.empty()) {
+        std::cout << "Aucune carte animale active.\n";
+    } else {
+        for (const auto& carte : cartesActives) {
+            std::cout << "- " << carte.getNom() << " : "
+                      << carte.nbCubesPoses() << " cube(s) placé(s) sur "
+                      << carte.getNbCubes() << " requis\n";
+        }
+    }
+
     char prendreCarte;
 
     std::cout << "\nVoulez-vous prendre une carte animal ? (o/n) : ";
@@ -230,6 +261,57 @@ void Jeu::jouerTour(Joueur& joueur) {
         }
     }
 
+    // --- Placement d'un cube sur carte animale ---
+    while (true) {
+        char poserCube;
+        std::cout << "\nVoulez-vous poser un cube sur une de vos cartes animales actives ? (o/n) : ";
+        std::cin >> poserCube;
+        if (poserCube != 'o' && poserCube != 'O') {
+            break;
+        }
+        const auto& cartesActives = joueur.getCartesActives();
+        if (cartesActives.empty()) {
+            std::cout << "Vous n'avez pas de carte animale active.\n";
+            break;
+        }
+        std::cout << "\nQuelle carte animale ?\n";
+        for (size_t i = 0; i < cartesActives.size(); ++i) {
+            std::cout << i << " : " << cartesActives[i].getNom() << " (" << cartesActives[i].nbCubesPoses() << "/" << cartesActives[i].getNbCubes() << ")\n";
+        }
+        int choixCarte;
+        std::cout << "Choix : ";
+        std::cin >> choixCarte;
+        if (choixCarte < 0 || choixCarte >= static_cast<int>(cartesActives.size())) {
+            std::cout << "Choix invalide.\n";
+            continue;
+        }
+        CarteAnimal& carte = joueur.getCartesActives()[choixCarte];
+        auto& cubes = carte.getCubes();
+        size_t idxCube = -1;
+        for (size_t i = 0; i < cubes.size(); ++i) {
+            if (!cubes[i].estPlace()) {
+                idxCube = i;
+                break;
+            }
+        }
+        if (idxCube == -1) {
+            std::cout << "Tous les cubes de cette carte sont déjà placés.\n";
+            continue;
+        }
+        int q, r, s;
+        std::cout << "Entrez la position q r s où vous voulez poser le cube : ";
+        std::cin >> q >> r >> s;
+        PlateauPersonnel& plateau = joueur.getPlateau();
+        Hex pos(q, r, s);
+        if (cubes[idxCube].motifRespecteOrientation(plateau, pos)) {
+            cubes[idxCube].setEmplacement(pos);
+            std::cout << "Cube posé de la carte " << carte.getNom() << " posé à la position (" << q << ", " << r << ", " << s << ").\n";
+        } else {
+            std::cout << "Motif non respecté à cette position.\n";
+            continue;
+        }
+    }
+
     plateauCentral_.getGroupesJetons().erase(plateauCentral_.getGroupesJetons().begin() + choixGroupe);
     
     if (!sac_.estVide()) {
@@ -250,6 +332,7 @@ void Jeu::piocherCarteAnimal() {
         std::cout << "Pioche de cartes animaux vide : aucune carte à piocher." << std::endl;
     }
 }
+
 
 bool Jeu::conditionFinPartie() const {
     if (sac_.estVide()) {
@@ -365,94 +448,93 @@ bool Jeu::demanderSauvegardeEtQuitter(const Joueur& joueur) const {
 
 void Jeu::reprendrePartie() {
     std::ifstream fichier("sauvegarde_partie.json");
-
+    
     if (!fichier) {
         std::cerr << "Aucune sauvegarde trouvée.\n";
         return;
     }
-
+    
     json sauvegarde;
     fichier >> sauvegarde;
     std::ifstream fichierCartes("data/cartes_animal.json");
-
-    std::ifstream fichierCartes("data/cartes_animal.json");
-
+    
+    
     if (!fichierCartes) {
         std::cerr << "Erreur : impossible d'ouvrir data/cartes_animal.json\n";
         return;
     }
-
+    
     json dataCartes;
     fichierCartes >> dataCartes;
-
+    
     joueurs_.clear();
-
+    
     for (const auto& joueurJson : sauvegarde["joueurs"]) {
         std::string nom = joueurJson["nom"];
-
+        
         PlateauPersonnel plateau;
-
+        
         for (const auto& caseJson : joueurJson["plateau"]) {
             int q = caseJson["q"];
             int r = caseJson["r"];
             int s = caseJson["s"];
-
+            
             Case c(q, r, s);
-
+            
             for (int couleurInt : caseJson["jetons"]) {
                 Jeton jeton(static_cast<Couleur>(couleurInt));
                 c.ajouterJeton(jeton);
             }
-
+            
             plateau.ajouterCase(c);
         }
-
-    Joueur joueur(nom, plateau);
-
-    if (joueurJson.contains("cartesActives")) {
-        for (const auto& nomCarteJson : joueurJson["cartesActives"]) {
-            std::string nomCarte = nomCarteJson;
-
-            for (const auto& carteJson : dataCartes["cartes"]) {
-                CarteAnimal carte(carteJson);
-
-                if (carte.getNom() == nomCarte) {
-                    joueur.ajouterCarteActive(carte);
-                    break;
+        
+        Joueur joueur(nom, plateau);
+        
+        if (joueurJson.contains("cartesActives")) {
+            for (const auto& nomCarteJson : joueurJson["cartesActives"]) {
+                std::string nomCarte = nomCarteJson;
+                
+                for (const auto& carteJson : dataCartes["cartes"]) {
+                    CarteAnimal carte(carteJson);
+                    
+                    if (carte.getNom() == nomCarte) {
+                        joueur.ajouterCarteActive(carte);
+                        break;
+                    }
                 }
             }
         }
+        
+        joueurs_.push_back(joueur);
     }
-
-    joueurs_.push_back(joueur);
-        }
-
+    
     for (int couleurInt : sauvegarde["sac"]) {
         Jeton jeton(static_cast<Couleur>(couleurInt));
         sac_.ajouterJeton(jeton);
     }
-
+    
     for (const auto& groupeJson : sauvegarde["plateauCentral"]) {
         std::vector<Jeton> jetons;
-
+        
         for (int couleurInt : groupeJson) {
             Jeton jeton(static_cast<Couleur>(couleurInt));
             jetons.push_back(jeton);
         }
-
+        
         GroupeJetons groupe(jetons);
         plateauCentral_.ajouterGroupe(groupe);
     }
-
+    
     cartesAnimauxVisibles_.clear();
-
+    
     if (sauvegarde.contains("cartesAnimauxVisibles")) {
         for (const auto& nomCarteJson : sauvegarde["cartesAnimauxVisibles"]) {
             std::string nomCarte = nomCarteJson;
-
+            
             for (const auto& carteJson : dataCartes["cartes"]) {
                 CarteAnimal carte(carteJson);
-
+                
                 if (carte.getNom() == nomCarte) {
                     cartesAnimauxVisibles_.push_back(carte);
                     break;
@@ -460,14 +542,7 @@ void Jeu::reprendrePartie() {
             }
         }
     }
-
+    
     std::cout << "\nPartie reprise depuis sauvegarde_partie.json\n";
-void Jeu::piocherCarteAnimal() {
-    if (!piocheAnimaux_.estVide()) {
-        CarteAnimal carte = piocheAnimaux_.piocher();
-        cartesAnimauxVisibles_.push_back(carte);
-    } else {
-        std::cout << "Pioche de cartes animaux vide : aucune carte à piocher." << std::endl;
-    }
 }
 
