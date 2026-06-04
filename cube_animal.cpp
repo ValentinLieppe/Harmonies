@@ -1,16 +1,9 @@
-//
-//  cube_animal.cpp
-//  Harmonies
-//
-//  Created by Valentin Lieppe on 06/05/2026.
-//
-
 #include "hex.h"
 #include "cube_animal.h"
 #include "plateau_personnel.h"
 #include "case.h"
 
-bool CubeAnimal::motifRespecte(const PlateauPersonnel& plateau, const Motif& motif, const Hex& origin) {
+bool Cube::motifRespecte(const PlateauPersonnel& plateau, const Motif& motif, const Hex& origin) {
     
     for (const auto& c : motif.getCases()) {
         int q = origin.getQ() + c.getDq();
@@ -29,7 +22,7 @@ bool CubeAnimal::motifRespecte(const PlateauPersonnel& plateau, const Motif& mot
         }
         
         for (size_t i = 0; i < pileMotif.size(); i++) {
-            if (pilePlateau[i].getCouleur() != pileMotif[i].getCouleur()) {
+            if (pilePlateau[i].getCouleur() != pileMotif[i]) {
                 return false;
             }
         }
@@ -59,7 +52,7 @@ Motif rotateMotif60(const Motif& m) {
     return Motif(newCases);
 }
 
-bool CubeAnimal::motifRespecteOrientation(const PlateauPersonnel& plateau,const Hex& origin) {
+bool Cube::motifRespecteOrientation(const PlateauPersonnel& plateau,const Hex& origin) {
     Motif m = motif_;
 
     for (int i = 0; i < 6; i++) {
