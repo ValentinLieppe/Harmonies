@@ -31,6 +31,9 @@ public:
     void initialiserCubes() {}
     bool estCompletee() const { return nombreCubesPoses_ == getNbCubes(); }
     int nbCubesPoses() const { return nombreCubesPoses_; }
+    void CubePose() {
+        nombreCubesPoses_ +=1;
+    }
     
     bool operator==(const CarteAnimal& other) const {
         return nom_ == other.nom_;

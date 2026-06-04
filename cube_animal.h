@@ -9,7 +9,7 @@ private:
     Motif motif_;
     bool place_ = false;
 public:
-    CubeAnimal(const Hex& e = Hex()) : emplacement_(e) {}
+    CubeAnimal(const Hex& e = Hex(), const Motif& m = Motif()) : emplacement_(e), motif_(m) {}
     ~CubeAnimal() = default;
     Motif getMotif() const { return motif_; }
     Hex getEmplacement() const { return emplacement_; }
