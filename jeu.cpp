@@ -305,6 +305,7 @@ void Jeu::jouerTour(Joueur& joueur) {
         Hex pos(q, r, s);
         if (cubes[idxCube].motifRespecteOrientation(plateau, pos)) {
             cubes[idxCube].setEmplacement(pos);
+            carte.CubePose();
             std::cout << "Cube posé de la carte " << carte.getNom() << " posé à la position (" << q << ", " << r << ", " << s << ").\n";
         } else {
             std::cout << "Motif non respecté à cette position.\n";

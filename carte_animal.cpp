@@ -36,12 +36,8 @@ CarteAnimal::CarteAnimal(const json& data){
         // Recuperation du motif par constructeur de motif
         motif_ = Motif(data["motif"].get<json>());
 
-        for (const auto& motifItem : data["motif"]) {
-            if (motifItem.contains("jetons") && motifItem["jetons"].is_array()) {
-                for (size_t i = 0; i < motifItem["jetons"].size(); ++i) {
-                    cubes_.emplace_back(CubeAnimal(Hex(),motif_));
-                }
-            }
+        for (size_t i = 0; i < points.size(); ++i) {
+            cubes_.emplace_back(CubeAnimal(Hex(),motif_));
         }
 }
 
