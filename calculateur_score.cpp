@@ -363,3 +363,47 @@ Score CalculateurScore::calculerScoreTotal() {
 
     return score;
 }
+
+int CalculateurScore::calculerEtoilesScoreSolo(int score) const {
+    if (score >= 160) return 8;
+    if (score >= 150) return 7;
+    if (score >= 140) return 6;
+    if (score >= 130) return 5;
+    if (score >= 110) return 4;
+    if (score >= 90) return 3;
+    if (score >= 70) return 2;
+    if (score >= 40) return 1;
+
+    return 0;
+}
+
+ResultatSolo CalculateurScore::calculerResultatSolo() const {
+    CalculateurScore calculateur(
+        plateau_,
+        cartesAnimaux_,
+        face_
+    );
+
+    Score scoreNormal = calculateur.calculerScoreTotal();
+
+    ResultatSolo resultat;
+
+    resultat.score = scoreNormal.total();
+    resultat.etoilesScore = calculerEtoilesScoreSolo(resultat.score);
+
+    if (face_ == FacePlateau::A) {
+        resultat.etoilesFace = 1;
+    } else {
+        resultat.etoilesFace = 0;
+    }
+
+
+    resultat.etoilesNature = 0;
+
+    resultat.etoilesTotales =
+        resultat.etoilesScore +
+        resultat.etoilesFace +
+        resultat.etoilesNature;
+
+    return resultat;
+}

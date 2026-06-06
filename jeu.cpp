@@ -97,6 +97,7 @@ void Jeu::initialisationDesJoueurs() {
             return;
         }
     }
+    modeSolo_ = (joueurs_.size() == 1);
 }
 
 void Jeu::ordreJoueurs() {
@@ -185,12 +186,6 @@ void Jeu::jouerTour(Joueur& joueur) {
             std::cin >> q >> r >> s;
 
             PlateauPersonnel& plateau = joueur.getPlateau();
-            
-            if(q + r + s != 0) {
-                std::cout << "Coordonnées invalides";
-                continue;
-            }
-            
 
             Case* caseModifiable = plateau.trouverCase(q, r, s);
 
@@ -223,6 +218,9 @@ void Jeu::jouerTour(Joueur& joueur) {
         }
     }
 
+        
+    //piocher carte animal
+    bool carteAnimalPrise = false;
     char prendreCarte;
 
     std::cout << "\nVoulez-vous prendre une carte animal ? (o/n) : ";
@@ -248,6 +246,7 @@ void Jeu::jouerTour(Joueur& joueur) {
                 choixCarte < cartesAnimauxVisibles_.size()) {
 
                 joueur.ajouterCarteActive(cartesAnimauxVisibles_[choixCarte]);
+                carteAnimalPrise = true;
 
                 cartesAnimauxVisibles_.erase(cartesAnimauxVisibles_.begin() + choixCarte);
 
@@ -328,13 +327,25 @@ void Jeu::jouerTour(Joueur& joueur) {
     }
 
     plateauCentral_.getGroupesJetons().erase(plateauCentral_.getGroupesJetons().begin() + choixGroupe);
-    
-    if (!sac_.estVide()) {
-        plateauCentral_.ajouterGroupe(sac_.piocher());
+
+    if (modeSolo_) {
+
+        gererFinTourSolo(carteAnimalPrise);
+
     }
-    
-    std::cout << "\nFin du tour de "
-    << joueur.getNom() << "\n";
+    else {
+
+        if (!sac_.estVide()) {
+
+            try {
+                plateauCentral_.ajouterGroupe(
+                    sac_.piocher()
+                );
+            }
+            catch (...) {
+            }
+        }
+    }
 }
 
 

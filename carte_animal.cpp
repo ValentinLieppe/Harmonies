@@ -1,6 +1,6 @@
 #include "carte_animal.h"
 
-CarteAnimal::CarteAnimal(const json& data){
+Carte::Carte(const json& data){
         // Recuperation du nom 
         std::string nom = data["nom"].get<std::string>();
 
@@ -41,9 +41,7 @@ CarteAnimal::CarteAnimal(const json& data){
         }
 }
 
-
-
-std::ostream& operator<<(std::ostream& os, const CarteAnimal& ca) {
+std::ostream& operator<<(std::ostream& os, const Carte& ca) {
     os << ca.getNom();
     return os;
 }
