@@ -31,7 +31,7 @@ public:
         return pileJetons_.size();
     }
     
-    size_t contientCube() const {
+    bool contientCube() const {
         return cube_;
     }
     

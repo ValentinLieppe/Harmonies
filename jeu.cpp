@@ -97,6 +97,7 @@ void Jeu::initialisationDesJoueurs() {
             return;
         }
     }
+    modeSolo_ = (joueurs_.size() == 1);
 }
 
 void Jeu::ordreJoueurs() {
@@ -205,8 +206,21 @@ void Jeu::jouerTour(Joueur& joueur) {
     }
     
         
+    std::cout << "\nCartes animales actives :\n";
+    const auto& cartesActives = joueur.getCartesActives();
+    if (cartesActives.empty()) {
+        std::cout << "Aucune carte animale active.\n";
+    } else {
+        for (const auto& carte : cartesActives) {
+            std::cout << "- " << carte.getNom() << " : "
+                      << carte.nbCubesPoses() << " cube(s) placé(s) sur "
+                      << carte.getNbCubes() << " requis\n";
+        }
+    }
+
         
     //piocher carte animal
+    bool carteAnimalPrise = false;
     char prendreCarte;
 
     std::cout << "\nVoulez-vous prendre une carte animal ? (o/n) : ";
@@ -232,6 +246,7 @@ void Jeu::jouerTour(Joueur& joueur) {
                 choixCarte < cartesAnimauxVisibles_.size()) {
 
                 joueur.ajouterCarteActive(cartesAnimauxVisibles_[choixCarte]);
+                carteAnimalPrise = true;
 
                 cartesAnimauxVisibles_.erase(cartesAnimauxVisibles_.begin() + choixCarte);
 
@@ -245,14 +260,92 @@ void Jeu::jouerTour(Joueur& joueur) {
         }
     }
 
-    plateauCentral_.getGroupesJetons().erase(plateauCentral_.getGroupesJetons().begin() + choixGroupe);
-    
-    if (!sac_.estVide()) {
-        plateauCentral_.ajouterGroupe(sac_.piocher());
+    // --- Placement d'un cube sur carte animale ---
+    while (true) {
+        char poserCube;
+        std::cout << "\nVoulez-vous poser un cube sur une de vos cartes animales actives ? (o/n) : ";
+        std::cin >> poserCube;
+        if (poserCube != 'o' && poserCube != 'O') {
+            break;
+        }
+        const auto& cartesActives = joueur.getCartesActives();
+        if (cartesActives.empty()) {
+            std::cout << "Vous n'avez pas de carte animale active.\n";
+            break;
+        }
+        std::cout << "\nQuelle carte animale ?\n";
+        for (size_t i = 0; i < cartesActives.size(); ++i) {
+            std::cout << i << " : " << cartesActives[i].getNom() << " (" << cartesActives[i].nbCubesPoses() << "/" << cartesActives[i].getNbCubes() << ")\n";
+        }
+        int choixCarte;
+        std::cout << "Choix : ";
+        std::cin >> choixCarte;
+        if (choixCarte < 0 || choixCarte >= static_cast<int>(cartesActives.size())) {
+            std::cout << "Choix invalide.\n";
+            continue;
+        }
+        CarteAnimal& carte = joueur.getCartesActives()[choixCarte];
+        auto& cubes = carte.getCubes();
+        size_t idxCube = -1;
+        for (size_t i = 0; i < cubes.size(); ++i) {
+            if (!cubes[i].estPlace()) {
+                idxCube = i;
+                break;
+            }
+        }
+        if (idxCube == -1) {
+            std::cout << "Tous les cubes de cette carte sont déjà placés.\n";
+            continue;
+        }
+        int q, r, s;
+        std::cout << "Entrez la position q r s où vous voulez poser le cube : ";
+        std::cin >> q >> r >> s;
+        PlateauPersonnel& plateau = joueur.getPlateau();
+        Hex pos(q, r, s);
+        
+        Case* caseCube = plateau.trouverCase(q, r, s);
+        
+        if (caseCube->contientCube()) {
+            std::cout << "Un cube est déjà posé à cette position...\n";
+            continue;
+        }
+        
+        if (cubes[idxCube].motifRespecteOrientation(plateau, pos)) {
+            cubes[idxCube].setEmplacement(pos);
+            carte.CubePose();
+            caseCube->poserCube();
+            std::cout << "Cube posé de la carte " << carte.getNom() << " posé à la position (" << q << ", " << r << ", " << s << ").\n";
+
+            if (carte.estCompletee()) {
+                std::cout << "La carte " << carte.getNom() << " est complétée !\n";
+                joueur.completerCarte(carte);
+            }
+        } else {
+            std::cout << "Motif non respecté à cette position.\n";
+            continue;
+        }
     }
-    
-    std::cout << "\nFin du tour de "
-    << joueur.getNom() << "\n";
+
+    plateauCentral_.getGroupesJetons().erase(plateauCentral_.getGroupesJetons().begin() + choixGroupe);
+
+    if (modeSolo_) {
+
+        gererFinTourSolo(carteAnimalPrise);
+
+    }
+    else {
+
+        if (!sac_.estVide()) {
+
+            try {
+                plateauCentral_.ajouterGroupe(
+                    sac_.piocher()
+                );
+            }
+            catch (...) {
+            }
+        }
+    }
 }
 
 
@@ -477,5 +570,71 @@ void Jeu::reprendrePartie() {
     }
     
     std::cout << "\nPartie reprise depuis sauvegarde_partie.json\n";
+}
+
+
+void Jeu::gererFinTourSolo(bool carteAnimalPrise) {
+
+    plateauCentral_.getGroupesJetons().clear();
+
+    for (int i = 0; i < 3; i++) {
+
+        if (!sac_.estVide()) {
+
+            try {
+                plateauCentral_.ajouterGroupe(
+                    sac_.piocher()
+                );
+            }
+            catch (...) {
+                break;
+            }
+        }
+    }
+
+    if (!carteAnimalPrise &&
+        !cartesAnimauxVisibles_.empty() &&
+        !piocheAnimaux_.estVide()) {
+
+        char reponse;
+
+        std::cout
+            << "\nVoulez-vous remplacer une carte animal visible ? (o/n) : ";
+
+        std::cin >> reponse;
+
+        if (reponse == 'o' || reponse == 'O') {
+
+            for (size_t i = 0;
+                 i < cartesAnimauxVisibles_.size();
+                 ++i) {
+
+                std::cout
+                    << i
+                    << " : "
+                    << cartesAnimauxVisibles_[i]
+                    << "\n";
+            }
+
+            int choix;
+
+            std::cout
+                << "Choisissez la carte a remplacer : ";
+
+            std::cin >> choix;
+
+            if (choix >= 0 &&
+                choix < cartesAnimauxVisibles_.size()) {
+
+                cartesAnimauxVisibles_.erase(
+                    cartesAnimauxVisibles_.begin() + choix
+                );
+
+                cartesAnimauxVisibles_.push_back(
+                    piocheAnimaux_.piocher()
+                );
+            }
+        }
+    }
 }
 

@@ -39,11 +39,16 @@ int main() {
 
         jeu.getPiocheAnimaux().initialiserJSON(data["cartes"]);
 
-        for (auto i = 0; i < 5; i++) {
-            jeu.getPlateauCentral().ajouterGroupe(jeu.getSac().piocher());
+        int nbGroupes = jeu.estModeSolo() ? 3 : 5;
+        int nbCartes = jeu.estModeSolo() ? 3 : 5;
+
+        for (int i = 0; i < nbGroupes; i++) {
+            jeu.getPlateauCentral().ajouterGroupe(
+                jeu.getSac().piocher()
+            );
         }
 
-        for (auto i = 0; i < 5; i++) {
+        for (int i = 0; i < nbCartes; i++) {
             jeu.piocherCarteAnimal();
         }
     }
