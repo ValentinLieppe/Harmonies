@@ -303,10 +303,24 @@ void Jeu::jouerTour(Joueur& joueur) {
         std::cin >> q >> r >> s;
         PlateauPersonnel& plateau = joueur.getPlateau();
         Hex pos(q, r, s);
+        
+        Case* caseCube = plateau.trouverCase(q, r, s);
+        
+        if (caseCube->contientCube()) {
+            std::cout << "Un cube est déjà posé à cette position...\n";
+            continue;
+        }
+        
         if (cubes[idxCube].motifRespecteOrientation(plateau, pos)) {
             cubes[idxCube].setEmplacement(pos);
             carte.CubePose();
+            caseCube->poserCube();
             std::cout << "Cube posé de la carte " << carte.getNom() << " posé à la position (" << q << ", " << r << ", " << s << ").\n";
+
+            if (carte.estCompletee()) {
+                std::cout << "La carte " << carte.getNom() << " est complétée !\n";
+                joueur.completerCarte(carte);
+            }
         } else {
             std::cout << "Motif non respecté à cette position.\n";
             continue;

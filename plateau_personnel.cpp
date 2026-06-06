@@ -25,7 +25,7 @@ void PlateauPersonnel::afficherPlateauPersonnelConsole() const {
         lignes[q].push_back(&c);
     }
 
-    std::cout << "--------------------------------------------------\n";
+    std::cout << "---------------------------------------------------\n";
     // Affichage
     for (const auto& [r, vec] : lignes) {
 
@@ -33,13 +33,18 @@ void PlateauPersonnel::afficherPlateauPersonnelConsole() const {
             std::cout << "    ";
         
         std::string str = "|\n";
-        if (vec.size() == 4)
+        std::string str2 = "";
+        
+        if (vec.size() == 4) {
             str = str + "    |";
-        else
+            str2 = str2 + "    |";
+        }
+        else {
             str = str + "|";
+            str2 = str2 + "|";
+        }
         
         for (const Case* c : vec) {
-
             int q = c->getPosition().getQ();
             int r = c->getPosition().getR();
             int s = c->getPosition().getS();
@@ -55,8 +60,16 @@ void PlateauPersonnel::afficherPlateauPersonnelConsole() const {
                 str = str + "   ";
             }
             str = str + "|";
+            if(c->contientCube()) {
+                str2 = str2 + "   Cube  |";
+            }
+            else {
+                str2 += "         |";
+            }
         }
         std::cout << str;
+        std::cout << "\n";
+        std::cout << str2;
         std::cout << "\n";
         std::cout << "---------------------------------------------------\n";
     } 
