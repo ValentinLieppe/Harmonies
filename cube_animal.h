@@ -11,7 +11,7 @@ private:
     bool place_ = false;
 public:
     Cube(const Hex& e = Hex(), const Motif& m = Motif()) : emplacement_(e), motif_(m) {}
-    ~Cube() = default;
+    virtual ~Cube() = default;
     Motif getMotif() const { return motif_; }
     Hex getEmplacement() const { return emplacement_; }
     void setEmplacement(const Hex& e) { emplacement_ = e; }
@@ -22,13 +22,13 @@ public:
 
 class CubeAnimal : public Cube {
 public:
-    CubeAnimal(const Hex& e = Hex(), const Motif& m = Motif()) : Cube(e) {}
+    CubeAnimal(const Hex& e = Hex(), const Motif& m = Motif()) : Cube(e, m) {}
     bool estPlace() const {return false;}
 };
 
 class CubeEsprit : public Cube {
 public:
-    CubeEsprit(const Hex& e = Hex(), const Motif& m = Motif()) : Cube(e) {}
+    CubeEsprit(const Hex& e = Hex(), const Motif& m = Motif()) : Cube(e, m) {}
     bool estPlace() const {return false;}
 };
 #endif // CUBE_ANIMAL_H

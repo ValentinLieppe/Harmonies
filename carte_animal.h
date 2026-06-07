@@ -13,12 +13,12 @@ class Carte{
 private:
     std::string nom_;
     Motif motif_;
-    int nombreCubesPoses_ = 0;
+    size_t nombreCubesPoses_ = 0;
     std::vector<size_t> points_;
 public:
     explicit Carte(const std::string& nom, int nbCubes, const std::vector<size_t>& pts, const Motif& m)
-        : nom_(nom), nombreCubesPoses_(nbCubes), points_(pts), motif_(m) {}
-    ~Carte() = default;
+        : nom_(nom), motif_(m), nombreCubesPoses_(static_cast<size_t>(nbCubes)), points_(pts) {}
+    virtual ~Carte() = default;
 
     // Construction a partir d'un JSON
     explicit Carte(const json& data);
@@ -29,7 +29,7 @@ public:
     const std::string& getNom() const { return nom_; }
     const std::vector<size_t>& getPoints() const { return points_; }
     const Motif& getMotif() const { return motif_; }
-    int nbCubesPoses() const { return nombreCubesPoses_; }
+    size_t nbCubesPoses() const { return nombreCubesPoses_; }
     
     void CubePose() {
         nombreCubesPoses_ +=1;

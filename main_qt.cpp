@@ -1,0 +1,128 @@
+#include <QApplication>
+#include <QInputDialog>
+#include <QMessageBox>
+#include <QDir>
+#include <QFile>
+#include <QCoreApplication>
+#include <fstream>
+#include <unordered_set>
+#include "mainwindow.h"
+#include "jeu.h"
+#include "include/json.hpp"
+
+using json = nlohmann::json;
+
+bool setupGame() {
+    Jeu& jeu = Jeu::getInstance();
+    
+    bool ok;
+    int nbJoueurs = QInputDialog::getInt(nullptr, "Harmonies - Setup", 
+                                       "Combien de joueurs vont participer ? (1-4)", 
+                                       2, 1, 4, 1, &ok);
+    if (!ok) return false;
+    
+    std::vector<Joueur> joueurs;
+    std::unordered_set<std::string> noms;
+    
+    for (int i = 0; i < nbJoueurs; ++i) {
+        QString name = QInputDialog::getText(nullptr, "Harmonies - Setup", 
+                                            QString("Entrez le nom du joueur %1 :").arg(i + 1),
+                                            QLineEdit::Normal, "", &ok);
+        if (!ok) return false;
+        if (name.isEmpty()) {
+            QMessageBox::warning(nullptr, "Erreur", "Le nom ne peut pas être vide.");
+            i--;
+            continue;
+        }
+        
+        std::string stdName = name.toStdString();
+        if (noms.count(stdName)) {
+            QMessageBox::warning(nullptr, "Erreur", "Deux joueurs ne peuvent pas avoir le même nom.");
+            i--;
+            continue;
+        }
+        
+        noms.insert(stdName);
+        joueurs.push_back(Joueur(stdName, PlateauPersonnel()));
+    }
+    
+    jeu.initialiser(joueurs);
+    
+    // Ordre des joueurs (si plus de 1)
+    if (nbJoueurs > 1) {
+        QStringList items;
+        for (const auto& j : joueurs) items << QString::fromStdString(j.getNom());
+        
+        QString winner = QInputDialog::getItem(nullptr, "Harmonies - Ordre",
+                                              "Qui est le dernier à avoir vu un beau paysage ?",
+                                              items, 0, false, &ok);
+        if (ok) {
+            int indice = 0;
+            std::string winName = winner.toStdString();
+            auto& players = jeu.getJoueurs();
+            for (size_t i = 0; i < players.size(); i++) {
+                if (players[i].getNom() == winName) {
+                    indice = i;
+                    break;
+                }
+            }
+            std::rotate(players.begin(), players.begin() + indice, players.end());
+        }
+    }
+    
+    // --- Initialisation du reste du jeu ---
+    jeu.getSac().initialiser();
+    
+    QString dataPath =
+        QCoreApplication::applicationDirPath() + "/data/cartes_animal.json";
+
+    if (!QFile::exists(dataPath)) {
+        QMessageBox::critical(
+            nullptr,
+            "Erreur",
+            QString("Le fichier est introuvable :\n%1").arg(dataPath)
+        );
+        return false;
+    }
+    
+    std::ifstream fichier(dataPath.toStdString());
+    if (!fichier) {
+        QMessageBox::critical(nullptr, "Erreur", "Impossible d'ouvrir le fichier : " + dataPath);
+        return false;
+    }
+    
+    json data;
+    try {
+        fichier >> data;
+    } catch (...) {
+        QMessageBox::critical(nullptr, "Erreur", "Erreur lors de la lecture du fichier JSON.");
+        return false;
+    }
+    
+    jeu.getPiocheAnimaux().initialiserJSON(data["cartes"]);
+    
+    int nbGroupes = (nbJoueurs == 1) ? 3 : 5;
+    int nbCartes = (nbJoueurs == 1) ? 3 : 5;
+    jeu.setModeSolo(nbJoueurs == 1);
+    
+    for (int i = 0; i < nbGroupes; i++) {
+        jeu.getPlateauCentral().ajouterGroupe(jeu.getSac().piocher());
+    }
+    for (int i = 0; i < nbCartes; i++) {
+        jeu.piocherCarteAnimal();
+    }
+    
+    return true;
+}
+
+int main(int argc, char *argv[]) {
+    QApplication a(argc, argv);
+    
+    if (!setupGame()) {
+        return 0;
+    }
+    
+    MainWindow w;
+    w.show();
+    return a.exec();
+}
