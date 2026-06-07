@@ -21,10 +21,11 @@ struct Score {
     int rivieres = 0;
     int iles = 0;
     int cartesAnimal = 0;
+    int carteEsprit = 0;
 
     int total() const {
         return arbres + montagnes + champs + batiments
-             + rivieres + iles + cartesAnimal;
+             + rivieres + iles + cartesAnimal + carteEsprit;
     }
 };
 
@@ -40,11 +41,13 @@ class CalculateurScore {
 private:
     const PlateauPersonnel& plateau_;
     std::vector<CarteAnimal> cartesAnimaux_;
+    CarteEsprit carteEsprit_;
     FacePlateau face_;
 
     std::set<Hex> champsVisites_;
     std::set<Hex> rivieresVisitees_;
     std::set<Hex> ilesVisitees_;
+    std::set<Hex> groupesVisites_;
 
     const Case* getCase(const Hex& pos) const;
 
@@ -58,10 +61,13 @@ private:
     int calculerScoreChamps(const Hex& pos);
     int calculerScoreBatiments(const Hex& pos);
     int calculerScoreRivieres(const Hex& pos);
+    int calculerScoreEsprit(const Hex& pos);
+    int calculerScoreEspritGroupe(const Hex& pos);
 
     std::vector<Hex> trouverChamp(const Hex& depart);
     std::vector<Hex> trouverRiviere(const Hex& depart);
     std::vector<Hex> trouverIle(const Hex& depart);
+    std::vector<Hex> trouverGroupe(const Hex& depart, Couleur couleur);
 
     int distanceMinimaleDansRiviere(
         const Hex& depart,
