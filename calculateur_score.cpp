@@ -318,6 +318,142 @@ std::vector<Hex> CalculateurScore::trouverIle(const Hex& depart) {
     return ile;
 }
 
+int calculerScoreEsprit(const Hex& pos){
+    if(carteEsprit_.couleurPts_ == Couleur::Vert){
+        if (estPile(pos, {Couleur::Vert})) {
+            return carteEsprit_.points_[0];
+        }
+        if (estPile(pos, {Couleur::Marron, Couleur::Vert})) {
+            return carteEsprit_.points_[1];
+        }
+        if (estPile(pos, {Couleur::Marron, Couleur::Marron, Couleur::Vert})) {
+            return carteEsprit_.points_[2];
+        }
+        return 0;
+    }
+    if(carteEsprit_.couleurPts_ == Couleur::Gris){
+        if (estPile(pos, {Couleur::Gris})) {
+            return carteEsprit_.points_[0];
+        }
+        if (estPile(pos, {Couleur::Gris, Couleur::Gris})) {
+            return carteEsprit_.points_[1];
+        }
+        if (estPile(pos, {Couleur::Gris, Couleur::Gris, Couleur::Gris})) {
+            return carteEsprit_.points_[2];
+        }
+        return 0;
+    }
+    if(carteEsprit_.couleurPts_ == Couleur::Rouge){
+        if (estPile(pos, {Couleur::Rouge, Couleur::Rouge}) || estPile(pos, {Couleur::Marron, Couleur::Rouge}) || 
+            estPile(pos, {Couleur::Gris, Couleur::Rouge})) {
+            return carteEsprit_.points_[1];
+        }
+        return 0;
+    }
+    if(carteEsprit_.couleurPts_ == Couleur::Jaune){
+        if (estPile(pos, {Couleur::Jaune})) {
+            return carteEsprit_.points_[0];
+        }
+        return 0;
+    }
+    if(carteEsprit_.couleurPts_ == Couleur::Bleu){
+        if (estPile(pos, {Couleur::Bleu})) {
+            return carteEsprit_.points_[0];
+        }
+        return 0;
+    }
+}
+
+std::vector<Hex> CalculateurScore::trouverGroupe(const Hex& depart, Couleur couleur) {
+    bool estArbre =
+        estPile(pos, {Couleur::Vert}) ||
+        estPile(pos, {Couleur::Marron, Couleur::Vert}) ||
+        estPile(pos, {Couleur::Marron, Couleur::Marron, Couleur::Vert});
+    bool estMontagne =
+        estPile(pos, {Couleur::Gris}) ||
+        estPile(pos, {Couleur::Gris, Couleur::Gris}) ||
+        estPile(pos, {Couleur::Gris, Couleur::Gris, Couleur::Gris});
+    bool estBatiment =
+        estPile(pos, {Couleur::Rouge, Couleur::Rouge}) ||
+        estPile(pos, {Couleur::Gris, Couleur::Rouge}) ||
+        estPile(pos, {Couleur::Marron, Couleur::Rouge});
+    std::vector<Hex> groupe;
+    groupesVisites_.insert(depart);
+    groupe.push_back(depart);
+    if(couleur == Couleur::Vert){
+        for (const Hex& voisin : getVoisins(depart)) {
+            if (groupesVisites_.find(voisin) == groupesVisites_.end() && estArbre(voisin)) {
+                std::vector<Hex> suite = trouverGroupe(voisin, couleur);
+                groupe.insert(groupe.end(), suite.begin(), suite.end());
+            }
+        }
+    }
+    if(couleur == Couleur::Gris){
+        for (const Hex& voisin : getVoisins(depart)) {
+            if (groupesVisites_.find(voisin) == groupesVisites_.end() && estMontagne(voisin)) {
+                std::vector<Hex> suite = trouverGroupe(voisin, couleur);
+                groupe.insert(groupe.end(), suite.begin(), suite.end());
+            }
+        }
+    }
+    if(couleur == Couleur::Rouge){
+        for (const Hex& voisin : getVoisins(depart)) {
+        if (groupesVisites_.find(voisin) == groupesVisites_.end() && estBatiment(voisin)) {
+            std::vector<Hex> suite = trouverGroupe(voisin, couleur);
+            groupe.insert(
+                groupe.end(), suite.begin(), suite.end()
+            );
+            }
+        }
+    }
+    for (const Hex& voisin : getVoisins(depart)) {
+        if (groupesVisites_.find(voisin) == groupesVisites_.end()
+            && estPile(voisin, {couleur})) {
+            std::vector<Hex> suite = trouverGroupe(voisin, couleur);
+            groupe.insert(
+                groupe.end(),
+                suite.begin(),
+                suite.end()
+            );
+        }
+    }
+    return groupe;
+}
+
+int CalculateurScore::calculerScoreEspritGroupe(const Hex& pos) {
+    bool estArbre =
+        estPile(pos, {Couleur::Vert}) ||
+        estPile(pos, {Couleur::Marron, Couleur::Vert}) ||
+        estPile(pos, {Couleur::Marron, Couleur::Marron, Couleur::Vert});
+    bool estMontagne =
+        estPile(pos, {Couleur::Gris}) ||
+        estPile(pos, {Couleur::Gris, Couleur::Gris}) ||
+        estPile(pos, {Couleur::Gris, Couleur::Gris, Couleur::Gris});
+    bool estBatiment =
+        estPile(pos, {Couleur::Rouge, Couleur::Rouge}) ||
+        estPile(pos, {Couleur::Gris, Couleur::Rouge}) ||
+        estPile(pos, {Couleur::Marron, Couleur::Rouge});
+    if(carteEsprit_.couleurPts_ == Couleur::Vert && !estArbre(pos)) return 0;
+    if(carteEsprit_.couleurPts_ == Couleur::Gris && !estMontagne(pos)) return 0;
+    if(carteEsprit_.couleurPts_ == Couleur::Rouge && !estBatiment(pos)) return 0;
+    if(carteEsprit_.couleurPts_ != Couleur::Vert && carteEsprit_.couleurPts_ != Couleur::Gris && 
+        carteEsprit_.couleurPts_ != Couleur::Rouge && !estPile(pos, {carteEsprit_.couleurPts_})) return 0;
+    if (groupesVisites_.find(pos) != groupesVisites_.end()) {
+        return 0;
+    }
+    std::vector<Hex> groupe = trouverGroupe(pos, carteEsprit_.couleurPts_);
+    if (groupe.size() == 1) {
+        return carteEsprit_.points_[0];
+    }
+    if (groupe.size() == 2) {
+        return carteEsprit_.points_[1];
+    }
+    if (groupe.size() >= 3) {
+        return carteEsprit_.points_[2];
+    }
+    return 0;
+}
+
 Score CalculateurScore::calculerScoreTotal() {
     Score score;
 
@@ -358,6 +494,10 @@ Score CalculateurScore::calculerScoreTotal() {
     else {
         score.rivieres = 0;
     }
+
+    //Ajouter ici vérification s'il y a bien une carte esprit
+    if(carteEsprit_.ptsParGroupe_) score.carteEsprit += calculerScoreEspritGroupe;
+    else score.carteEsprit += calculerScoreEsprit;
 
     score.cartesAnimal = 0;
 
