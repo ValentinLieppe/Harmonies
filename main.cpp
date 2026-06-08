@@ -20,6 +20,8 @@ int main() {
     if (choix == '2') {
         jeu.reprendrePartie();
     } else {
+        jeu.initialisationPlateauPersonnel();
+
         jeu.initialisationDesJoueurs();
 
         if (jeu.getNombreJoueurs() != 1)

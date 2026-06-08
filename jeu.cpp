@@ -63,6 +63,21 @@ size_t Jeu::getNombreJoueurs() const {
     return joueurs_.size();
 }
 
+void Jeu::initialisationPlateauPersonnel() {
+    std::string reponse;
+    std::cout << "Quel plateau voulez-vous utiliser ? (A ou B) \n";
+    std::cout << "Pour vos premieres parties, nous vous conseillons de prendre le plateau A. \n";
+    std::cout << "Choix : ";
+    std::cin >> reponse;
+
+    if (reponse.size()!=1) {
+        std::cout << "Nom de plateau invalide. Veuillez choisir A ou B.\n";
+        initialisationPlateauPersonnel();
+    } else {
+        typePlateauPersonnel_ = reponse[0];
+    }
+}
+
 void Jeu::initialisationDesJoueurs() {
     /* Cette méthode demande le nombre de joueurs, et ensuite demande leur nom.*/
 
@@ -85,7 +100,7 @@ void Jeu::initialisationDesJoueurs() {
         std::cout << "Entrez le nom du joueur " << this->getNombreJoueurs() + 1 << " : ";
         std::cin >> nom;
         // Ajout du joueur à la liste des joueurs
-        joueurs_.push_back(Joueur(nom, PlateauPersonnel()));
+        joueurs_.push_back(Joueur(nom, PlateauPersonnel(typePlateauPersonnel_)));
         nombre_joueurs_voulus--;
     }
     // Vérification que les joueurs n'ont pas le même nom
@@ -492,13 +507,15 @@ void Jeu::reprendrePartie() {
     
     json dataCartes;
     fichierCartes >> dataCartes;
+
+    typePlateauPersonnel_ = sauvegarde["typePlateauPersonnel"].get<std::string>()[0];
     
     joueurs_.clear();
     
     for (const auto& joueurJson : sauvegarde["joueurs"]) {
         std::string nom = joueurJson["nom"];
         
-        PlateauPersonnel plateau;
+        PlateauPersonnel plateau(typePlateauPersonnel_);
         
         for (const auto& caseJson : joueurJson["plateau"]) {
             int q = caseJson["q"];
