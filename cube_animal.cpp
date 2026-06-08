@@ -22,8 +22,15 @@ bool Cube::motifRespecte(const PlateauPersonnel& plateau, const Motif& motif, co
         }
         
         for (size_t i = 0; i < pileMotif.size(); i++) {
-            if (pilePlateau[i].getCouleur() != pileMotif[i].getCouleur()) {
-                return false;
+            if(pileMotif[i].getCouleur() == Couleur::MarronRougeGris) {
+                if(pilePlateau[i].getCouleur()== Couleur::Bleu || pilePlateau[i].getCouleur()== Couleur::Vert || pilePlateau[i].getCouleur()== Couleur::Jaune) {
+                    return false;
+                }
+            }
+            else {
+                if(pilePlateau[i].getCouleur() != pileMotif[i].getCouleur()) {
+                   return false;
+               }
             }
         }
     }

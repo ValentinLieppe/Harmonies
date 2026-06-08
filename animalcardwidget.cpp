@@ -26,6 +26,8 @@ AnimalCardWidget::AnimalCardWidget(const CarteAnimal& carte, QWidget* parent)
     potentialPaths << QCoreApplication::applicationDirPath() + "/../Resources/Cartes_Harmonies/" + cardName + ".png";
     potentialPaths << QDir::currentPath() + "/Cartes_Harmonies/" + cardName + ".png";
     potentialPaths << "/Users/valentin/LO21/Cartes_Harmonies/" + cardName + ".png";
+        
+    
 
     QString imagePath;
     for (const QString& path : potentialPaths) {
