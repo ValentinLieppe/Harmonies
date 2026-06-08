@@ -83,6 +83,7 @@ public:
     CalculateurScore(
         const PlateauPersonnel& plateau,
         const std::vector<CarteAnimal>& cartesAnimaux,
+        const CarteEsprit carteEsprit,
         FacePlateau face
     );
 
