@@ -11,7 +11,12 @@ BoardView::BoardView(QWidget* parent) : QGraphicsView(parent) {
 void BoardView::setPlateau(const PlateauPersonnel& plateau) {
     scene->clear();
     for (auto const& [hex, c] : plateau.getCases()) {
-        HexCell* cell = new HexCell(hex.getQ(), hex.getR(), hex.getS(), cellSize);
+        int ql = hex.getQ();
+        int rl = hex.getR();
+        int sl = hex.getS();
+        
+        // No rotation of coordinates needed now, the 30deg shift is handled by flat-topping
+        HexCell* cell = new HexCell(ql, rl, sl, ql, rl, sl, cellSize);
         connect(cell, &HexCell::clicked, this, &BoardView::cellClicked);
         
         cell->setTokens(c.getPileJetons());

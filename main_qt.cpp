@@ -15,6 +15,40 @@ using json = nlohmann::json;
 bool setupGame() {
     Jeu& jeu = Jeu::getInstance();
     
+    QMessageBox startBox;
+    startBox.setWindowTitle("Harmonies - Accueil");
+    startBox.setText("Bienvenue dans Harmonies !");
+    QPushButton* newGameBtn = startBox.addButton("Nouvelle Partie", QMessageBox::AcceptRole);
+    QPushButton* loadGameBtn = startBox.addButton("Reprendre une Sauvegarde", QMessageBox::AcceptRole);
+    startBox.exec();
+
+    if (startBox.clickedButton() == loadGameBtn) {
+        QString appDir = QCoreApplication::applicationDirPath();
+        QDir dir(appDir);
+        QStringList filters;
+        filters << "*.json";
+        QStringList files = dir.entryList(filters, QDir::Files);
+        
+        // Remove known non-save files
+        files.removeAll("cartes_animal.json");
+        files.removeAll("package.json");
+        
+        if (files.isEmpty()) {
+            QMessageBox::warning(nullptr, "Erreur", "Aucune sauvegarde trouvée dans :\n" + appDir);
+            return setupGame(); // Re-prompt
+        }
+        
+        bool ok;
+        QString file = QInputDialog::getItem(nullptr, "Reprendre Sauvegarde", 
+                                            "Choisissez une sauvegarde :", files, 0, false, &ok);
+        if (!ok) return setupGame();
+        
+        QString fullPath = appDir + "/" + file;
+        jeu.reprendrePartie(fullPath.toStdString());
+        return true;
+    }
+
+    // --- Nouvelle Partie ---
     bool ok;
     int nbJoueurs = QInputDialog::getInt(nullptr, "Harmonies - Setup", 
                                        "Combien de joueurs vont participer ? (1-4)", 
@@ -70,27 +104,20 @@ bool setupGame() {
         }
     }
     
-    // --- Initialisation du reste du jeu ---
     jeu.getSac().initialiser();
     
-    QString dataPath =
-        QCoreApplication::applicationDirPath() + "/data/cartes_animal.json";
+    QString dataPath = QCoreApplication::applicationDirPath() + "/data/cartes_animal.json";
+    if (!QFile::exists(dataPath)) {
+        // Try current path if app path fails (dev environment)
+        dataPath = QDir::currentPath() + "/data/cartes_animal.json";
+    }
 
     if (!QFile::exists(dataPath)) {
-        QMessageBox::critical(
-            nullptr,
-            "Erreur",
-            QString("Le fichier est introuvable :\n%1").arg(dataPath)
-        );
+        QMessageBox::critical(nullptr, "Erreur", "Le fichier cartes_animal.json est introuvable.");
         return false;
     }
     
     std::ifstream fichier(dataPath.toStdString());
-    if (!fichier) {
-        QMessageBox::critical(nullptr, "Erreur", "Impossible d'ouvrir le fichier : " + dataPath);
-        return false;
-    }
-    
     json data;
     try {
         fichier >> data;

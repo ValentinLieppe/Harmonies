@@ -1,10 +1,15 @@
 #include "mainwindow.h"
+#include "scoresheetwindow.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QScrollArea>
 #include <QMessageBox>
 #include <QStatusBar>
+#include <QTimer>
+#include <QInputDialog>
+#include <QLineEdit>
+#include <QCoreApplication>
 
 static QColor getJetonColor(Couleur c) {
     switch(c) {
@@ -127,6 +132,12 @@ MainWindow::MainWindow(QWidget *parent)
     finishTurnButton->setStyleSheet("background-color: #4CAF50; color: white; font-weight: bold; height: 35px; border-radius: 5px;");
     connect(finishTurnButton, &QPushButton::clicked, this, &MainWindow::onFinishTurn);
     actionButtonsLayout->addWidget(finishTurnButton);
+
+    quitButton = new QPushButton("Quitter", this);
+    quitButton->setFixedWidth(180);
+    quitButton->setStyleSheet("background-color: #9E9E9E; color: white; font-weight: bold; height: 35px; border-radius: 5px;");
+    connect(quitButton, &QPushButton::clicked, this, &MainWindow::onQuitClicked);
+    actionButtonsLayout->addWidget(quitButton);
     
     mainLayout->addLayout(actionButtonsLayout);
     
@@ -306,9 +317,9 @@ void MainWindow::onCellSelected(int q, int r, int s) {
         CarteAnimal& carte = currentJoueur.getCartesActives()[selectedCardIdxForCube];
         auto& cubes = carte.getCubes();
         
-        size_t idxCube = -1;
+        int idxCube = -1;
         for (size_t i = 0; i < cubes.size(); ++i) {
-            if (!cubes[i].estPlace()) { idxCube = i; break; }
+            if (!cubes[i].estPlace()) { idxCube = (int)i; break; }
         }
 
         if (idxCube != -1) {
@@ -373,7 +384,8 @@ void MainWindow::nextTurn() {
     
     if (jeu.conditionFinPartie()) {
         updateUI();
-        QMessageBox::information(this, "Fin de partie", "La partie est terminée !");
+        ScoreSheetWindow* ssw = new ScoreSheetWindow(jeu.getJoueurs(), FacePlateau::A, this);
+        ssw->exec(); // Use exec() to block until closed
         return;
     }
     
@@ -382,6 +394,35 @@ void MainWindow::nextTurn() {
     cardTakenThisTurn = false;
     selectedCardIdxForCube = -1;
     triggerUIUpdate();
+}
+
+void MainWindow::onQuitClicked() {
+    QMessageBox msgBox(this);
+    msgBox.setWindowTitle("Quitter Harmonies");
+    msgBox.setText("Que voulez-vous faire ?");
+    
+    QPushButton* saveBtn = msgBox.addButton("Sauvegarder", QMessageBox::ActionRole);
+    QPushButton* endBtn = msgBox.addButton("Terminer la partie", QMessageBox::ActionRole);
+    QPushButton* cancelBtn = msgBox.addButton("Annuler", QMessageBox::RejectRole);
+    
+    msgBox.exec();
+    
+    if (msgBox.clickedButton() == saveBtn) {
+        bool ok;
+        QString name = QInputDialog::getText(this, "Sauvegarder", 
+                                            "Nom de la sauvegarde :", QLineEdit::Normal, 
+                                            "sauvegarde_1", &ok);
+        if (ok && !name.isEmpty()) {
+            QString fullPath = QCoreApplication::applicationDirPath() + "/" + name + ".json";
+            Jeu::getInstance().sauvegarderPartie(fullPath.toStdString());
+            QMessageBox::information(this, "Sauvegarde", "Partie sauvegardée dans :\n" + fullPath);
+        }
+    } else if (msgBox.clickedButton() == endBtn) {
+        Jeu& jeu = Jeu::getInstance();
+        ScoreSheetWindow* ssw = new ScoreSheetWindow(jeu.getJoueurs(), FacePlateau::A, this);
+        ssw->exec();
+        close();
+    }
 }
 
 MainWindow::~MainWindow() {}

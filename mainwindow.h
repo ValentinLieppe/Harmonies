@@ -25,6 +25,7 @@ private slots:
     void onCardClicked(int index);
     void onFinishTurn();
     void onCancelPlacement();
+    void onQuitClicked();
     void updateUISlot() { updateUI(); }
 
 private:
@@ -48,6 +49,7 @@ private:
     
     QPushButton* finishTurnButton;
     QPushButton* cancelPlacementButton;
+    QPushButton* quitButton;
     
     int currentPlayerIdx = 0;
     enum Phase { SELECT_GROUP, PLACE_JETONS, TAKE_CARD, PLACE_CUBE } phase;

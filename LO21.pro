@@ -22,7 +22,8 @@ SOURCES += \
     motif.cpp \
     carte_animal.cpp \
     calculateur_score.cpp \
-    cube_animal.cpp
+    cube_animal.cpp \
+    scoresheetwindow.cpp
 
 HEADERS += \
     mainwindow.h \
@@ -44,6 +45,7 @@ HEADERS += \
     carte_animal.h \
     cube_animal.h \
     calculateur_score.h \
+    scoresheetwindow.h \
     include/json.hpp
 
 INCLUDEPATH += include

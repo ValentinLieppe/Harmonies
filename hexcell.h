@@ -11,11 +11,13 @@
 class HexCell : public QObject, public QGraphicsPolygonItem {
     Q_OBJECT
 public:
-    HexCell(int q, int r, int s, qreal size, QGraphicsItem* parent = nullptr);
+    HexCell(int q_logic, int r_logic, int s_logic, 
+            int q_visual, int r_visual, int s_visual,
+            qreal size, QGraphicsItem* parent = nullptr);
 
-    int getQ() const { return q; }
-    int getR() const { return r; }
-    int getS() const { return s; }
+    int getQ() const { return q_logic; }
+    int getR() const { return r_logic; }
+    int getS() const { return s_logic; }
 
 signals:
     void clicked(int q, int r, int s);
@@ -30,7 +32,7 @@ protected:
     void mousePressEvent(QGraphicsSceneMouseEvent* event) override;
 
 private:
-    int q, r, s;
+    int q_logic, r_logic, s_logic;
     qreal size;
     QBrush defaultBrush;
     QBrush hoverBrush;

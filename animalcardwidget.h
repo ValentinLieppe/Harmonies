@@ -16,11 +16,16 @@ signals:
     void clicked();
     void cubeClicked();
 
+private slots:
+    void onZoomClicked();
+
 protected:
     void mousePressEvent(QMouseEvent* event) override;
 
 private:
     bool isClickable = false;
+    QString fullImagePath;
+    QString animalName;
 };
 
 #endif // ANIMALCARDWIDGET_H

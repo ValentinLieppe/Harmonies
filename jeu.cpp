@@ -108,9 +108,9 @@ void Jeu::ordreJoueurs() {
     std::string nom;
     std::cin >> nom;
 
-    int indice = 0;
+    size_t indice = 0;
 
-    for (int i = 0; i < this->getNombreJoueurs(); i++) {
+    for (size_t i = 0; i < this->getNombreJoueurs(); i++) {
         if (this->getJoueurs()[i].getNom() == nom) {
             indice = i;
         }
@@ -146,7 +146,7 @@ void Jeu::jouerTour(Joueur& joueur) {
         std::cout << "\nChoisissez un groupe de jetons : ";
         std::cin >> choixGroupe;
     }
-    while (choixGroupe < 0 || choixGroupe >= groupes.size());
+    while (choixGroupe < 0 || (size_t)choixGroupe >= groupes.size());
     
     GroupeJetons groupeChoisi = groupes[choixGroupe];
     
@@ -168,11 +168,11 @@ void Jeu::jouerTour(Joueur& joueur) {
             std::cout << "\nChoisissez le jeton a placer : ";
             std::cin >> choixJeton;
 
-            if (choixJeton < 0 || choixJeton >= jetonsRestants.size()) {
+            if (choixJeton < 0 || (size_t)choixJeton >= jetonsRestants.size()) {
                 std::cout << "Choix invalide. Reessayez.\n";
             }
 
-        } while (choixJeton < 0 || choixJeton >= jetonsRestants.size());
+        } while (choixJeton < 0 || (size_t)choixJeton >= jetonsRestants.size());
 
         Jeton jetonChoisi = jetonsRestants[choixJeton];
 
@@ -243,7 +243,7 @@ void Jeu::jouerTour(Joueur& joueur) {
             std::cin >> choixCarte;
 
             if (choixCarte >= 0 &&
-                choixCarte < cartesAnimauxVisibles_.size()) {
+                (size_t)choixCarte < cartesAnimauxVisibles_.size()) {
 
                 joueur.ajouterCarteActive(cartesAnimauxVisibles_[choixCarte]);
                 carteAnimalPrise = true;
@@ -286,10 +286,10 @@ void Jeu::jouerTour(Joueur& joueur) {
         }
         CarteAnimal& carte = joueur.getCartesActives()[choixCarte];
         auto& cubes = carte.getCubes();
-        size_t idxCube = -1;
+        int idxCube = -1;
         for (size_t i = 0; i < cubes.size(); ++i) {
             if (!cubes[i].estPlace()) {
-                idxCube = i;
+                idxCube = (int)i;
                 break;
             }
         }
@@ -378,7 +378,7 @@ bool Jeu::conditionFinPartie() const {
     return false;
 }
 
-void Jeu::sauvegarderPartie() const {
+void Jeu::sauvegarderPartie(const std::string& filename) const {
     json sauvegarde;
 
     sauvegarde["joueurs"] = json::array();
@@ -445,7 +445,7 @@ void Jeu::sauvegarderPartie() const {
         sauvegarde["plateauCentral"].push_back(groupeJson);
     }
 
-    std::ofstream fichier("sauvegarde_partie.json");
+    std::ofstream fichier(filename);
 
     if (!fichier) {
         std::cerr << "Erreur : impossible de créer le fichier de sauvegarde.\n";
@@ -454,7 +454,7 @@ void Jeu::sauvegarderPartie() const {
 
     fichier << sauvegarde.dump(4);
 
-    std::cout << "\nPartie sauvegardée dans sauvegarde_partie.json\n";
+    std::cout << "\nPartie sauvegardée dans " << filename << "\n";
 }
 
 bool Jeu::demanderSauvegardeEtQuitter(const Joueur& joueur) const {
@@ -472,8 +472,8 @@ bool Jeu::demanderSauvegardeEtQuitter(const Joueur& joueur) const {
     return false;
 }
 
-void Jeu::reprendrePartie() {
-    std::ifstream fichier("sauvegarde_partie.json");
+void Jeu::reprendrePartie(const std::string& filename) {
+    std::ifstream fichier(filename);
     
     if (!fichier) {
         std::cerr << "Aucune sauvegarde trouvée.\n";
@@ -535,11 +535,13 @@ void Jeu::reprendrePartie() {
         joueurs_.push_back(joueur);
     }
     
+    sac_.getJetons().clear();
     for (int couleurInt : sauvegarde["sac"]) {
         Jeton jeton(static_cast<Couleur>(couleurInt));
         sac_.ajouterJeton(jeton);
     }
     
+    plateauCentral_.getGroupesJetons().clear();
     for (const auto& groupeJson : sauvegarde["plateauCentral"]) {
         std::vector<Jeton> jetons;
         
@@ -569,7 +571,7 @@ void Jeu::reprendrePartie() {
         }
     }
     
-    std::cout << "\nPartie reprise depuis sauvegarde_partie.json\n";
+    std::cout << "\nPartie reprise depuis " << filename << "\n";
 }
 
 
@@ -624,7 +626,7 @@ void Jeu::gererFinTourSolo(bool carteAnimalPrise) {
             std::cin >> choix;
 
             if (choix >= 0 &&
-                choix < cartesAnimauxVisibles_.size()) {
+                (size_t)choix < cartesAnimauxVisibles_.size()) {
 
                 cartesAnimauxVisibles_.erase(
                     cartesAnimauxVisibles_.begin() + choix

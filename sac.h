@@ -30,6 +30,7 @@ public:
     }
     
     const std::vector<Jeton>& getJetons() const { return jetons_; }
+    std::vector<Jeton>& getJetons() { return jetons_; }
     void ajouterJeton(const Jeton& jeton) { jetons_.push_back(jeton); }
     bool estVide() const { return jetons_.empty(); }
     void initialiser() {

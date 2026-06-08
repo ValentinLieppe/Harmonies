@@ -43,6 +43,10 @@ public:
     const std::vector<CarteAnimal>& getCartesActives() const {
         return cartesAnimauxActives_;
     }
+
+    const std::vector<CarteAnimal>& getCartesCompletees() const {
+        return cartesAnimauxCompletees_;
+    }
     
     void completerCarte(const CarteAnimal& carte) {
 

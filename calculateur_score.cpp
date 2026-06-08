@@ -188,7 +188,7 @@ int CalculateurScore::calculerScoreBatiments(const Hex& pos) {
         return 5;
     }
 
-    return -2;
+    return 0;
 }
 
 std::vector<Hex> CalculateurScore::trouverRiviere(const Hex& depart) {
@@ -360,6 +360,12 @@ Score CalculateurScore::calculerScoreTotal() {
     }
 
     score.cartesAnimal = 0;
+    for (const auto& carte : cartesAnimaux_) {
+        size_t nbCubes = carte.nbCubesPoses();
+        if (nbCubes > 0 && nbCubes <= carte.getPoints().size()) {
+            score.cartesAnimal += carte.getPoints()[nbCubes - 1];
+        }
+    }
 
     return score;
 }

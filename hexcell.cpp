@@ -18,19 +18,20 @@ static QColor getJetonColor(Couleur c) {
     }
 }
 
-HexCell::HexCell(int q, int r, int s, qreal size, QGraphicsItem* parent)
-    : QObject(), QGraphicsPolygonItem(parent), q(q), r(r), s(s), size(size) {
+HexCell::HexCell(int ql, int rl, int sl, int qv, int rv, int sv, qreal size, QGraphicsItem* parent)
+    : QObject(), QGraphicsPolygonItem(parent), q_logic(ql), r_logic(rl), s_logic(sl), size(size) {
     
     QPolygonF polygon;
     for (int i = 0; i < 6; ++i) {
-        double angle_deg = 60 * i - 30;
+        double angle_deg = 60 * i;
         double angle_rad = M_PI / 180 * angle_deg;
         polygon << QPointF(size * cos(angle_rad), size * sin(angle_rad));
     }
     setPolygon(polygon);
 
-    qreal x = size * sqrt(3) * (q + r / 2.0);
-    qreal y = size * 3.0/2.0 * r;
+    // Flat-topped axial to pixel
+    qreal x = size * 3.0/2.0 * qv;
+    qreal y = size * sqrt(3) * (rv + qv / 2.0);
     setPos(x, y);
 
     defaultBrush = QBrush(Qt::white);
@@ -79,6 +80,6 @@ void HexCell::hoverLeaveEvent(QGraphicsSceneHoverEvent* event) {
 }
 
 void HexCell::mousePressEvent(QGraphicsSceneMouseEvent* event) {
-    emit clicked(q, r, s);
+    emit clicked(q_logic, r_logic, s_logic);
     QGraphicsPolygonItem::mousePressEvent(event);
 }
