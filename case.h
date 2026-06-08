@@ -4,17 +4,12 @@
 #include "hex.h"
 #include <algorithm>
 
-bool estUneCase(int q, int r, int s);
-
 class Case: public Hex{
 private:
     std::vector<Jeton> pileJetons_;
     bool cube_;
 public:
     Case(int q = 0, int r = 0, int s = 0, bool c = 0) : Hex(q, r, s), cube_(c) {
-        if(!estUneCase(q, r, s)) {
-            throw std::invalid_argument("Coordonnées invalides");
-        }
     }
     
     const std::vector<Jeton>& getPileJetons() const {

@@ -25,17 +25,25 @@ void PlateauPersonnel::afficherPlateauPersonnelConsole() const {
         lignes[q].push_back(&c);
     }
 
-    std::cout << "---------------------------------------------------\n";
+    int minimum = std::min(lignes[0].size(), lignes[1].size());
+
+    std::string barre ;
+    for (int i = 0; i<=minimum ; i++) {
+        barre += "----------";
+    }
+    barre += "-\n";
+
+    std::cout << barre;
     // Affichage
     for (const auto& [r, vec] : lignes) {
 
-        if (vec.size() == 4)
+        if (vec.size() == minimum)
             std::cout << "    ";
         
         std::string str = "|\n";
         std::string str2 = "";
         
-        if (vec.size() == 4) {
+        if (vec.size() == minimum) {
             str = str + "    |";
             str2 = str2 + "    |";
         }
@@ -71,7 +79,7 @@ void PlateauPersonnel::afficherPlateauPersonnelConsole() const {
         std::cout << "\n";
         std::cout << str2;
         std::cout << "\n";
-        std::cout << "---------------------------------------------------\n";
+        std::cout << barre;
     } 
 
 
