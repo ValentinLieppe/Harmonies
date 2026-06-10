@@ -67,11 +67,11 @@ public:
     
     bool conditionFinPartie() const;
 
-    void sauvegarderPartie(const std::string& filename = "sauvegarde_partie.json") const;
+    void sauvegarderPartie(const std::string& filename = "sauvegarde_partie.json", int currentPlayerIdx = 0) const;
 
     bool demanderSauvegardeEtQuitter(const Joueur& joueur) const;
 
-    void reprendrePartie(const std::string& filename = "sauvegarde_partie.json");
+    bool reprendrePartie(const std::string& filename, const std::string& dataPath, int& currentPlayerIdx);
 
     bool estModeSolo() const { return modeSolo_; }
 

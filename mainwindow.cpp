@@ -23,8 +23,8 @@ static QColor getJetonColor(Couleur c) {
     }
 }
 
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent), phase(SELECT_GROUP) {
+MainWindow::MainWindow(int initialPlayerIdx, QWidget *parent)
+    : QMainWindow(parent), currentPlayerIdx(initialPlayerIdx), phase(SELECT_GROUP) {
     
     Jeu& jeu = Jeu::getInstance();
     
@@ -414,7 +414,7 @@ void MainWindow::onQuitClicked() {
                                             "sauvegarde_1", &ok);
         if (ok && !name.isEmpty()) {
             QString fullPath = QCoreApplication::applicationDirPath() + "/" + name + ".json";
-            Jeu::getInstance().sauvegarderPartie(fullPath.toStdString());
+            Jeu::getInstance().sauvegarderPartie(fullPath.toStdString(), currentPlayerIdx);
             QMessageBox::information(this, "Sauvegarde", "Partie sauvegardée dans :\n" + fullPath);
         }
     } else if (msgBox.clickedButton() == endBtn) {

@@ -12,8 +12,9 @@
 
 using json = nlohmann::json;
 
-bool setupGame() {
+bool setupGame(int& loadedPlayerIdx) {
     Jeu& jeu = Jeu::getInstance();
+    loadedPlayerIdx = 0;
     
     QMessageBox startBox;
     startBox.setWindowTitle("Harmonies - Accueil");
@@ -29,23 +30,29 @@ bool setupGame() {
         filters << "*.json";
         QStringList files = dir.entryList(filters, QDir::Files);
         
-        // Remove known non-save files
         files.removeAll("cartes_animal.json");
         files.removeAll("package.json");
         
         if (files.isEmpty()) {
             QMessageBox::warning(nullptr, "Erreur", "Aucune sauvegarde trouvée dans :\n" + appDir);
-            return setupGame(); // Re-prompt
+            return setupGame(loadedPlayerIdx);
         }
         
         bool ok;
         QString file = QInputDialog::getItem(nullptr, "Reprendre Sauvegarde", 
                                             "Choisissez une sauvegarde :", files, 0, false, &ok);
-        if (!ok) return setupGame();
+        if (!ok) return setupGame(loadedPlayerIdx);
         
         QString fullPath = appDir + "/" + file;
-        jeu.reprendrePartie(fullPath.toStdString());
-        return true;
+        QString dataPath = appDir + "/data/cartes_animal.json";
+        if (!QFile::exists(dataPath)) dataPath = QDir::currentPath() + "/data/cartes_animal.json";
+
+        if (jeu.reprendrePartie(fullPath.toStdString(), dataPath.toStdString(), loadedPlayerIdx)) {
+            return true;
+        } else {
+            QMessageBox::critical(nullptr, "Erreur", "La reprise de la partie a échoué. Vérifiez l'intégrité du fichier de sauvegarde.");
+            return setupGame(loadedPlayerIdx);
+        }
     }
 
     // --- Nouvelle Partie ---
@@ -82,7 +89,6 @@ bool setupGame() {
     
     jeu.initialiser(joueurs);
     
-    // Ordre des joueurs (si plus de 1)
     if (nbJoueurs > 1) {
         QStringList items;
         for (const auto& j : joueurs) items << QString::fromStdString(j.getNom());
@@ -108,7 +114,6 @@ bool setupGame() {
     
     QString dataPath = QCoreApplication::applicationDirPath() + "/data/cartes_animal.json";
     if (!QFile::exists(dataPath)) {
-        // Try current path if app path fails (dev environment)
         dataPath = QDir::currentPath() + "/data/cartes_animal.json";
     }
 
@@ -129,13 +134,12 @@ bool setupGame() {
     jeu.getPiocheAnimaux().initialiserJSON(data["cartes"]);
     
     int nbGroupes = (nbJoueurs == 1) ? 3 : 5;
-    int nbCartes = (nbJoueurs == 1) ? 3 : 5;
     jeu.setModeSolo(nbJoueurs == 1);
     
     for (int i = 0; i < nbGroupes; i++) {
         jeu.getPlateauCentral().ajouterGroupe(jeu.getSac().piocher());
     }
-    for (int i = 0; i < nbCartes; i++) {
+    for (int i = 0; i < (nbJoueurs == 1 ? 3 : 5); i++) {
         jeu.piocherCarteAnimal();
     }
     
@@ -144,12 +148,14 @@ bool setupGame() {
 
 int main(int argc, char *argv[]) {
     QApplication a(argc, argv);
+    a.setWindowIcon(QIcon("Harmonies.ico"));
     
-    if (!setupGame()) {
+    int loadedPlayerIdx = 0;
+    if (!setupGame(loadedPlayerIdx)) {
         return 0;
     }
     
-    MainWindow w;
+    MainWindow w(loadedPlayerIdx);
     w.show();
     return a.exec();
 }
