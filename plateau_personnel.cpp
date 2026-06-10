@@ -25,21 +25,34 @@ void PlateauPersonnel::afficherPlateauPersonnelConsole() const {
         lignes[q].push_back(&c);
     }
 
-    std::cout << "--------------------------------------------------\n";
+    int minimum = std::min(lignes[0].size(), lignes[1].size());
+
+    std::string barre ;
+    for (int i = 0; i<=minimum ; i++) {
+        barre += "----------";
+    }
+    barre += "-\n";
+
+    std::cout << barre;
     // Affichage
     for (const auto& [r, vec] : lignes) {
 
-        if (vec.size() == 4)
+        if (vec.size() == minimum)
             std::cout << "    ";
         
         std::string str = "|\n";
-        if (vec.size() == 4)
+        std::string str2 = "";
+        
+        if (vec.size() == minimum) {
             str = str + "    |";
-        else
+            str2 = str2 + "    |";
+        }
+        else {
             str = str + "|";
+            str2 = str2 + "|";
+        }
         
         for (const Case* c : vec) {
-
             int q = c->getPosition().getQ();
             int r = c->getPosition().getR();
             int s = c->getPosition().getS();
@@ -55,10 +68,18 @@ void PlateauPersonnel::afficherPlateauPersonnelConsole() const {
                 str = str + "   ";
             }
             str = str + "|";
+            if(c->contientCube()) {
+                str2 = str2 + "   Cube  |";
+            }
+            else {
+                str2 += "         |";
+            }
         }
         std::cout << str;
         std::cout << "\n";
-        std::cout << "---------------------------------------------------\n";
+        std::cout << str2;
+        std::cout << "\n";
+        std::cout << barre;
     } 
 
 
@@ -81,3 +102,4 @@ int PlateauPersonnel::compterCasesInoccupees() const {
 bool PlateauPersonnel::aDeuxCasesLibresOuMoins() const {
     return compterCasesInoccupees() <= 2;
 }
+

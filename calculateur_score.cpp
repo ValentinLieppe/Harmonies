@@ -7,8 +7,9 @@
 CalculateurScore::CalculateurScore(
     const PlateauPersonnel& plateau,
     const std::vector<CarteAnimal>& cartesAnimaux,
+    const CarteEsprit carteEsprit,
     FacePlateau face
-) : plateau_(plateau), cartesAnimaux_(cartesAnimaux), face_(face) {}
+) : plateau_(plateau), cartesAnimaux_(cartesAnimaux), face_(face), carteEsprit_(carteEsprit) {}
 
 const Case* CalculateurScore::getCase(const Hex& pos) const {
     return plateau_.trouverCase(pos.getQ(), pos.getR(), pos.getS());
@@ -318,12 +319,145 @@ std::vector<Hex> CalculateurScore::trouverIle(const Hex& depart) {
     return ile;
 }
 
+int CalculateurScore::calculerScoreEsprit(const Hex& pos){
+    if(carteEsprit_.getCouleurPoints() == Couleur::Vert){
+        if (estPile(pos, {Couleur::Vert})) {
+            return carteEsprit_.getPoints()[0];
+        }
+        if (estPile(pos, {Couleur::Marron, Couleur::Vert})) {
+            return carteEsprit_.getPoints()[1];
+        }
+        if (estPile(pos, {Couleur::Marron, Couleur::Marron, Couleur::Vert})) {
+            return carteEsprit_.getPoints()[2];
+        }
+        return 0;
+    }
+    if(carteEsprit_.getCouleurPoints() == Couleur::Gris){
+        if (estPile(pos, {Couleur::Gris})) {
+            return carteEsprit_.getPoints()[0];
+        }
+        if (estPile(pos, {Couleur::Gris, Couleur::Gris})) {
+            return carteEsprit_.getPoints()[1];
+        }
+        if (estPile(pos, {Couleur::Gris, Couleur::Gris, Couleur::Gris})) {
+            return carteEsprit_.getPoints()[2];
+        }
+        return 0;
+    }
+    if(carteEsprit_.getCouleurPoints() == Couleur::Rouge){
+        if (estPile(pos, {Couleur::Rouge, Couleur::Rouge}) || estPile(pos, {Couleur::Marron, Couleur::Rouge}) || 
+            estPile(pos, {Couleur::Gris, Couleur::Rouge})) {
+            return carteEsprit_.getPoints()[1];
+        }
+        return 0;
+    }
+    if(carteEsprit_.getCouleurPoints() == Couleur::Jaune){
+        if (estPile(pos, {Couleur::Jaune})) {
+            return carteEsprit_.getPoints()[0];
+        }
+        return 0;
+    }
+    if(carteEsprit_.getCouleurPoints() == Couleur::Bleu){
+        if (estPile(pos, {Couleur::Bleu})) {
+            return carteEsprit_.getPoints()[0];
+        }
+        return 0;
+    }
+    return 0;
+}
+
+std::vector<Hex> CalculateurScore::trouverGroupe(const Hex& depart, Couleur couleur) {
+    std::vector<Hex> groupe;
+    groupesVisites_.insert(depart);
+    groupe.push_back(depart);
+    if(couleur == Couleur::Vert){
+        for (const Hex& voisin : getVoisins(depart)) {
+            if (groupesVisites_.find(voisin) == groupesVisites_.end() && 
+                (estPile(voisin, {Couleur::Vert}) || estPile(voisin, {Couleur::Marron, Couleur::Vert}) ||
+                estPile(voisin, {Couleur::Marron, Couleur::Marron, Couleur::Vert}))) {
+                std::vector<Hex> suite = trouverGroupe(voisin, couleur);
+                groupe.insert(groupe.end(), suite.begin(), suite.end());
+            }
+        }
+    }
+    if(couleur == Couleur::Gris){
+        for (const Hex& voisin : getVoisins(depart)) {
+            if (groupesVisites_.find(voisin) == groupesVisites_.end() && 
+                (estPile(voisin, {Couleur::Gris}) || estPile(voisin, {Couleur::Gris, Couleur::Gris}) ||
+                estPile(voisin, {Couleur::Gris, Couleur::Gris, Couleur::Gris}))) {
+                std::vector<Hex> suite = trouverGroupe(voisin, couleur);
+                groupe.insert(groupe.end(), suite.begin(), suite.end());
+            }
+        }
+    }
+    if(couleur == Couleur::Rouge){
+        for (const Hex& voisin : getVoisins(depart)) {
+        if (groupesVisites_.find(voisin) == groupesVisites_.end() &&
+            (estPile(voisin, {Couleur::Rouge, Couleur::Rouge}) ||
+            estPile(voisin, {Couleur::Gris, Couleur::Rouge}) ||
+            estPile(voisin, {Couleur::Marron, Couleur::Rouge}))) {
+            std::vector<Hex> suite = trouverGroupe(voisin, couleur);
+            groupe.insert(
+                groupe.end(), suite.begin(), suite.end()
+            );
+            }
+        }
+    }
+    for (const Hex& voisin : getVoisins(depart)) {
+        if (groupesVisites_.find(voisin) == groupesVisites_.end()
+            && estPile(voisin, {couleur})) {
+            std::vector<Hex> suite = trouverGroupe(voisin, couleur);
+            groupe.insert(
+                groupe.end(),
+                suite.begin(),
+                suite.end()
+            );
+        }
+    }
+    return groupe;
+}
+
+int CalculateurScore::calculerScoreEspritGroupe(const Hex& pos) {
+    bool estArbre =
+        estPile(pos, {Couleur::Vert}) ||
+        estPile(pos, {Couleur::Marron, Couleur::Vert}) ||
+        estPile(pos, {Couleur::Marron, Couleur::Marron, Couleur::Vert});
+    bool estMontagne =
+        estPile(pos, {Couleur::Gris}) ||
+        estPile(pos, {Couleur::Gris, Couleur::Gris}) ||
+        estPile(pos, {Couleur::Gris, Couleur::Gris, Couleur::Gris});
+    bool estBatiment =
+        estPile(pos, {Couleur::Rouge, Couleur::Rouge}) ||
+        estPile(pos, {Couleur::Gris, Couleur::Rouge}) ||
+        estPile(pos, {Couleur::Marron, Couleur::Rouge});
+    if(carteEsprit_.getCouleurPoints() == Couleur::Vert && !estArbre) return 0;
+    if(carteEsprit_.getCouleurPoints() == Couleur::Gris && !estMontagne) return 0;
+    if(carteEsprit_.getCouleurPoints() == Couleur::Rouge && !estBatiment) return 0;
+    if(carteEsprit_.getCouleurPoints() != Couleur::Vert && carteEsprit_.getCouleurPoints() != Couleur::Gris && 
+        carteEsprit_.getCouleurPoints() != Couleur::Rouge && !estPile(pos, {carteEsprit_.getCouleurPoints()})) return 0;
+    if (groupesVisites_.find(pos) != groupesVisites_.end()) {
+        return 0;
+    }
+    std::vector<Hex> groupe = trouverGroupe(pos, carteEsprit_.getCouleurPoints());
+    if (groupe.size() == 1) {
+        return carteEsprit_.getPoints()[0];
+    }
+    if (groupe.size() == 2) {
+        return carteEsprit_.getPoints()[1];
+    }
+    if (groupe.size() >= 3) {
+        return carteEsprit_.getPoints()[2];
+    }
+    return 0;
+}
+
 Score CalculateurScore::calculerScoreTotal() {
     Score score;
 
     champsVisites_.clear();
     rivieresVisitees_.clear();
     ilesVisitees_.clear();
+    groupesVisites_.clear();
 
     for (const auto& pair : plateau_.getCases()) {
         const Hex& pos = pair.first;
@@ -350,13 +484,20 @@ Score CalculateurScore::calculerScoreTotal() {
                 }
             }
         }
-    }
-
-    if (face_ == FacePlateau::A) {
-        score.iles = 0;
-    }
-    else {
-        score.rivieres = 0;
+        if (face_ == FacePlateau::A) {
+            score.iles = 0;
+        }
+        else {
+            score.rivieres = 0;
+            }
+        if (carteEsprit_.estCompletee()) {
+            if (carteEsprit_.ptsParGroupe()) {
+                score.carteEsprit += calculerScoreEspritGroupe(pos);
+            }
+            else {
+                score.carteEsprit += calculerScoreEsprit(pos);
+            }
+        }
     }
 
     score.cartesAnimal = 0;
@@ -381,6 +522,7 @@ ResultatSolo CalculateurScore::calculerResultatSolo() const {
     CalculateurScore calculateur(
         plateau_,
         cartesAnimaux_,
+        carteEsprit_,
         face_
     );
 

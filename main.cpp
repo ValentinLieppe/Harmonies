@@ -20,7 +20,12 @@ int main() {
     if (choix == '2') {
         jeu.reprendrePartie();
     } else {
+        jeu.initialisationPlateauPersonnel();
+
         jeu.initialisationDesJoueurs();
+
+        jeu.chargerCartesEsprit("data/cartes_esprit.json");
+        jeu.distribuerCartesEsprit();
 
         if (jeu.getNombreJoueurs() != 1)
             jeu.ordreJoueurs();
