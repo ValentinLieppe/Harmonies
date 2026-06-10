@@ -223,7 +223,7 @@ void MainWindow::updatePlayerCardsUI() {
         const auto& activeCards = jeu.getJoueurs()[i].getCartesActives();
         for (size_t j = 0; j < activeCards.size(); ++j) {
             AnimalCardWidget* acw = new AnimalCardWidget(activeCards[j], this);
-            acw->setFixedSize(75, 120); 
+            // Removed fixed size to let it show correctly without clipping
             
             // Only allow cube interaction during TAKE_CARD phase
             if (i == (size_t)currentPlayerIdx && phase == TAKE_CARD) {

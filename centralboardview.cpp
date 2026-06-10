@@ -27,8 +27,9 @@ CentralBoardView::CentralBoardView(QWidget* parent) : QGraphicsView(parent) {
     scene = new QGraphicsScene(this);
     setScene(scene);
     setRenderHint(QPainter::Antialiasing);
-    setBackgroundBrush(QBrush(QColor(240, 240, 240)));
-    setMinimumSize(400, 400);
+    setBackgroundBrush(Qt::transparent);
+    setFrameShape(QFrame::NoFrame);
+    setMinimumSize(300, 300);
 }
 
 static QColor getJetonColor(Couleur c) {

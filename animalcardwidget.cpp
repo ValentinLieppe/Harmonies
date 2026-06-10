@@ -10,13 +10,14 @@
 
 AnimalCardWidget::AnimalCardWidget(const CarteAnimal& carte, QWidget* parent)
     : QFrame(parent), animalName(QString::fromStdString(carte.getNom())) {
-    setFrameStyle(QFrame::StyledPanel | QFrame::Raised);
-    setLineWidth(2);
-    setFixedSize(90, 160); // Slightly taller
-    setStyleSheet("background-color: #FFFDE7; border-radius: 10px; border: 1px solid #FBC02D;");
+    setFrameStyle(QFrame::NoFrame);
+    setMinimumSize(80, 130);
+    
+    // Force absolute transparency and no border for the outer frame
+    setStyleSheet("AnimalCardWidget { background: transparent; border: none; }");
 
     QVBoxLayout* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(2, 2, 2, 2);
+    layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(2);
     
     // Image Loading
@@ -31,55 +32,62 @@ AnimalCardWidget::AnimalCardWidget(const CarteAnimal& carte, QWidget* parent)
     }
 
     if (!fullImagePath.isEmpty() && !QPixmap(fullImagePath).isNull()) {
-        QWidget* imgContainer = new QWidget(this);
-        QVBoxLayout* imgLayout = new QVBoxLayout(imgContainer);
-        imgLayout->setContentsMargins(0,0,0,0);
-        
         QLabel* imgLabel = new QLabel(this);
-        imgLabel->setPixmap(QPixmap(fullImagePath).scaled(80, 100, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        QPixmap pix(fullImagePath);
+        imgLabel->setPixmap(pix.scaled(100, 140, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        
+        // Border radius directly on the image label
+        imgLabel->setStyleSheet("border-radius: 10px; border: 1px solid #DDD; background-color: white;");
         imgLabel->setAlignment(Qt::AlignCenter);
-        imgLayout->addWidget(imgLabel);
-
-        // Zoom Button
-        QPushButton* zoomBtn = new QPushButton("🔍", this);
+        
+        // Zoom Button - Back to Bottom-Right
+        QPushButton* zoomBtn = new QPushButton("🔍", imgLabel);
         zoomBtn->setFixedSize(22, 22);
-        zoomBtn->setStyleSheet("background-color: rgba(255, 255, 255, 180); border: 1px solid #AAA; border-radius: 11px; font-size: 12px;");
+        zoomBtn->setStyleSheet("QPushButton { "
+                               "background-color: rgba(255, 255, 255, 180); "
+                               "border: 1px solid #CCC; "
+                               "border-radius: 11px; "
+                               "font-size: 11px; "
+                               "} "
+                               "QPushButton:hover { background-color: white; }");
         zoomBtn->setCursor(Qt::PointingHandCursor);
-        zoomBtn->setToolTip("Agrandir l'image");
         connect(zoomBtn, &QPushButton::clicked, this, &AnimalCardWidget::onZoomClicked);
         
-        // Position it at bottom-right of image
-        zoomBtn->setParent(imgLabel);
-        zoomBtn->move(58, 78);
-        
-        layout->addWidget(imgContainer);
+        // Positioned at bottom-right
+        zoomBtn->move(110, 115); 
+
+        layout->addWidget(imgLabel);
     } else {
         QLabel* nameLabel = new QLabel(animalName, this);
         nameLabel->setWordWrap(true);
         nameLabel->setAlignment(Qt::AlignCenter);
-        nameLabel->setFont(QFont("Arial", 9, QFont::Bold));
+        nameLabel->setFont(QFont("Arial", 8, QFont::Bold));
         layout->addWidget(nameLabel);
     }
 
     // Cubes Area
     QWidget* cubesWidget = new QWidget(this);
+    cubesWidget->setStyleSheet("background: transparent; border: none;");
     QHBoxLayout* cubesLayout = new QHBoxLayout(cubesWidget);
-    cubesLayout->setContentsMargins(2, 2, 2, 2);
-    cubesLayout->setSpacing(2);
+    cubesLayout->setContentsMargins(0, 0, 0, 0);
+    cubesLayout->setSpacing(3);
     cubesLayout->setAlignment(Qt::AlignCenter);
     
-    int remainingCubes = carte.getNbCubes() - carte.nbCubesPoses();
+    int remainingCubes = (int)(carte.getNbCubes() - carte.nbCubesPoses());
     for (int i = 0; i < remainingCubes; ++i) {
         QPushButton* cubeBtn = new QPushButton(this);
         cubeBtn->setFixedSize(12, 12);
-        cubeBtn->setStyleSheet("background-color: orange; border: 1px solid darkorange;");
+        cubeBtn->setStyleSheet("QPushButton { "
+                                "background-color: #E67E22; "
+                                "border: 1px solid #D35400; "
+                                "border-radius: 2px; "
+                                "}");
         cubeBtn->setCursor(Qt::PointingHandCursor);
         connect(cubeBtn, &QPushButton::clicked, this, &AnimalCardWidget::cubeClicked);
         cubesLayout->addWidget(cubeBtn);
     }
     
     layout->addWidget(cubesWidget);
-    setToolTip(QString("%1\nCubes: %2/%3").arg(animalName).arg(carte.nbCubesPoses()).arg(carte.getNbCubes()));
 }
 
 void AnimalCardWidget::onZoomClicked() {
@@ -108,10 +116,19 @@ void AnimalCardWidget::setClickable(bool clickable) {
     isClickable = clickable;
     if (isClickable) {
         setCursor(Qt::PointingHandCursor);
-        setStyleSheet("background-color: #FFF9C4; border: 2px solid #FBC02D; border-radius: 10px;");
+        // Highlight the image container
+        for (auto child : findChildren<QLabel*>()) {
+            if (!child->pixmap().isNull()) {
+                child->setStyleSheet("border-radius: 10px; border: 2px solid #3498DB; background-color: #F0F7FF;");
+            }
+        }
     } else {
         setCursor(Qt::ArrowCursor);
-        setStyleSheet("background-color: #FFFDE7; border: 1px solid #FBC02D; border-radius: 10px;");
+        for (auto child : findChildren<QLabel*>()) {
+            if (!child->pixmap().isNull()) {
+                child->setStyleSheet("border-radius: 10px; border: 1px solid #EEE; background-color: #F9F9F9;");
+            }
+        }
     }
 }
 
