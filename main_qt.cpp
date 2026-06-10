@@ -64,6 +64,14 @@ bool setupGame(int& loadedPlayerIdx) {
     
     std::vector<Joueur> joueurs;
     std::unordered_set<std::string> noms;
+
+    QStringList sides;
+    sides << "A" << "B";
+    QString side = QInputDialog::getItem(nullptr, "Harmonies - Setup",
+                                         "Choisissez le côté du plateau pour cette partie (A recommandé pour débuter) :",
+                                         sides, 0, false, &ok);
+    if (!ok) return false;
+    char sideChar = side.at(0).toLatin1();
     
     for (int i = 0; i < nbJoueurs; ++i) {
         QString name = QInputDialog::getText(nullptr, "Harmonies - Setup", 
@@ -84,7 +92,7 @@ bool setupGame(int& loadedPlayerIdx) {
         }
         
         noms.insert(stdName);
-        joueurs.push_back(Joueur(stdName, PlateauPersonnel()));
+        joueurs.push_back(Joueur(stdName, PlateauPersonnel(sideChar)));
     }
     
     jeu.initialiser(joueurs);

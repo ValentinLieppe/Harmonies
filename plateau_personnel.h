@@ -8,13 +8,17 @@
 #define PLATEAU_PERSONNEL_H
 
 #include <map>
+#include <vector>
+#include <tuple>
+#include <stdexcept>
 #include "case.h"
 
 class PlateauPersonnel {
 private:
     std::map<Hex, Case> cases_;
 public:
-    PlateauPersonnel(char& typePlateau) {
+    PlateauPersonnel() = default;
+    PlateauPersonnel(char typePlateau) {
         std::vector<std::tuple<int,int,int>> coords;
         if (typePlateau=='A') {
             coords = {

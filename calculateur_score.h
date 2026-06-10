@@ -7,6 +7,7 @@
 
 #include <vector>
 #include <set>
+#include <optional>
 
 enum class FacePlateau {
     A,
@@ -41,7 +42,7 @@ class CalculateurScore {
 private:
     const PlateauPersonnel& plateau_;
     std::vector<CarteAnimal> cartesAnimaux_;
-    CarteEsprit carteEsprit_;
+    std::optional<CarteEsprit> carteEsprit_;
     FacePlateau face_;
 
     std::set<Hex> champsVisites_;
@@ -83,8 +84,8 @@ public:
     CalculateurScore(
         const PlateauPersonnel& plateau,
         const std::vector<CarteAnimal>& cartesAnimaux,
-        const CarteEsprit carteEsprit,
-        FacePlateau face
+        FacePlateau face,
+        std::optional<CarteEsprit> carteEsprit = std::nullopt
     );
 
     Score calculerScoreTotal();
