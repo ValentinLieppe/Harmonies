@@ -148,7 +148,7 @@ bool setupGame(int& loadedPlayerIdx) {
 
 int main(int argc, char *argv[]) {
     QApplication a(argc, argv);
-    a.setWindowIcon(QIcon("Harmonies.ico"));
+    a.setWindowIcon(QIcon("Resources/icons/app.icns"));
     
     int loadedPlayerIdx = 0;
     if (!setupGame(loadedPlayerIdx)) {

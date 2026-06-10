@@ -74,8 +74,8 @@ MainWindow::MainWindow(int initialPlayerIdx, QWidget *parent)
         playerCardLayouts.push_back(pCards);
         
         pLayout->addWidget(pLabel);
+        pLayout->addWidget(bv, 0, Qt::AlignCenter);
         pLayout->addLayout(pTokens);
-        pLayout->addWidget(bv);
         pLayout->addLayout(pCards);
         pLayout->addStretch();
         
@@ -225,7 +225,8 @@ void MainWindow::updatePlayerCardsUI() {
             AnimalCardWidget* acw = new AnimalCardWidget(activeCards[j], this);
             acw->setFixedSize(75, 120); 
             
-            if (i == (size_t)currentPlayerIdx) {
+            // Only allow cube interaction during TAKE_CARD phase
+            if (i == (size_t)currentPlayerIdx && phase == TAKE_CARD) {
                 connect(acw, &AnimalCardWidget::cubeClicked, [this, j]() {
                     selectedCardIdxForCube = j;
                     phase = PLACE_CUBE;
@@ -304,14 +305,14 @@ void MainWindow::onCellSelected(int q, int r, int s) {
     if (!targetCase) return;
 
     if (phase == PLACE_JETONS && selectedTokenIdx != -1) {
-        try {
+        if (targetCase->placementJetonPossible(jetonsToPlace[selectedTokenIdx])) {
             targetCase->ajouterJeton(jetonsToPlace[selectedTokenIdx]);
             jetonsToPlace.erase(jetonsToPlace.begin() + selectedTokenIdx);
             selectedTokenIdx = -1;
             if (jetonsToPlace.empty()) phase = TAKE_CARD;
             triggerUIUpdate();
-        } catch (const std::exception& e) {
-            QMessageBox::warning(this, "Placement impossible", e.what());
+        } else {
+            QMessageBox::warning(this, "Placement impossible", "Vous ne pouvez pas placer ce jeton ici selon les règles du jeu.");
         }
     } else if (phase == PLACE_CUBE && selectedCardIdxForCube != -1) {
         CarteAnimal& carte = currentJoueur.getCartesActives()[selectedCardIdxForCube];

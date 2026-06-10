@@ -50,7 +50,8 @@ HEADERS += \
 
 INCLUDEPATH += include
 
-RC_FILE = appicon.rc
+ICON += Resources/icons/app.icns
+
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
