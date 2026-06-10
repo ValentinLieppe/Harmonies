@@ -53,11 +53,6 @@ public:
     bool estVide() const;
     size_t nombreJetons() const;
 
-
-
-
-    
-
 };
 std::ostream& operator<<(std::ostream& os, const Couleur& couleur);
 std::ostream& operator<<(std::ostream& os, const Jeton& jeton);
