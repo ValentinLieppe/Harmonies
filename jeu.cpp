@@ -605,76 +605,97 @@ bool Jeu::demanderSauvegardeEtQuitter(const Joueur& joueur) const {
 
 void Jeu::reprendrePartie() {
     std::ifstream fichier("sauvegarde_partie.json");
-    
+
     if (!fichier) {
         std::cerr << "Aucune sauvegarde trouvée.\n";
         return;
     }
-    
+
     json sauvegarde;
     fichier >> sauvegarde;
+
     std::ifstream fichierCartes("data/cartes_animal.json");
-    std::ifstream fichierCartesEsprit("data/cartes_esprit.json");
-    
-    if (!fichierCartesEsprit) {
-        std::cerr << "Erreur : impossible d'ouvrir data/cartes_esprit.json\n";
-        return;
-    }
-    
-    
     if (!fichierCartes) {
         std::cerr << "Erreur : impossible d'ouvrir data/cartes_animal.json\n";
         return;
     }
-    
+
+    std::ifstream fichierCartesEsprit("data/cartes_esprit.json");
+    if (!fichierCartesEsprit) {
+        std::cerr << "Erreur : impossible d'ouvrir data/cartes_esprit.json\n";
+        return;
+    }
+
     json dataCartes;
     fichierCartes >> dataCartes;
+
     json dataCartesEsprit;
     fichierCartesEsprit >> dataCartesEsprit;
 
-    typePlateauPersonnel_ = sauvegarde["typePlateauPersonnel"].get<std::string>()[0];
-    
+    typePlateauPersonnel_ =
+        sauvegarde["typePlateauPersonnel"].get<std::string>()[0];
+
     joueurs_.clear();
-    
+
     for (const auto& joueurJson : sauvegarde["joueurs"]) {
         std::string nom = joueurJson["nom"];
-        
+
         PlateauPersonnel plateau(typePlateauPersonnel_);
-        
+
         for (const auto& caseJson : joueurJson["plateau"]) {
             int q = caseJson["q"];
             int r = caseJson["r"];
             int s = caseJson["s"];
-            
+
             Case c(q, r, s);
-            
+
             for (int couleurInt : caseJson["jetons"]) {
                 Jeton jeton(static_cast<Couleur>(couleurInt));
                 c.ajouterJeton(jeton);
             }
-            
+
             plateau.ajouterCase(c);
         }
-        
+
         Joueur joueur(nom, plateau);
 
         if (joueurJson.contains("carteEsprit")) {
-        std::string nomCarteEsprit = joueurJson["carteEsprit"];
+            std::string nomCarteEsprit = joueurJson["carteEsprit"];
 
-        for (const auto& carteJson : dataCartesEsprit["cartes"]) {
-            CarteEsprit carte(carteJson);
+            for (const auto& carteJson : dataCartesEsprit["cartes"]) {
+                CarteEsprit carte(carteJson);
 
-            if (carte.getNom() == nomCarteEsprit) {
-                joueur.setCarteEsprit(carte);
-                break;
-        
+                if (carte.getNom() == nomCarteEsprit) {
+                    joueur.setCarteEsprit(carte);
+                    break;
+                }
+            }
+        }
+
+        if (joueurJson.contains("cubeEspritPose") &&
+            joueurJson["cubeEspritPose"].get<bool>()) {
+
+            int q = joueurJson["cubeEspritQ"];
+            int r = joueurJson["cubeEspritR"];
+            int s = joueurJson["cubeEspritS"];
+
+            Hex pos(q, r, s);
+
+            joueur.getCarteEsprit().getCube().placer(pos);
+
+            Case* caseCube = joueur.getPlateau().trouverCase(q, r, s);
+            if (caseCube != nullptr) {
+                caseCube->poserCube();
+            }
+        }
+
         if (joueurJson.contains("cartesActives")) {
             for (const auto& nomCarteJson : joueurJson["cartesActives"]) {
                 std::string nomCarte = nomCarteJson;
-                
+
                 for (const auto& carteJson : dataCartes["cartes"]) {
                     CarteAnimal carte(carteJson);
-                    
+
                     if (carte.getNom() == nomCarte) {
                         joueur.ajouterCarteActive(carte);
                         break;
@@ -682,71 +703,36 @@ void Jeu::reprendrePartie() {
                 }
             }
         }
-        
+
         joueurs_.push_back(joueur);
     }
 
-    if (joueurJson.contains("cubeEspritPose") &&
-        joueurJson["cubeEspritPose"].get<bool>()) {
-
-        int q = joueurJson["cubeEspritQ"];
-        int r = joueurJson["cubeEspritR"];
-        int s = joueurJson["cubeEspritS"];
-
-        Hex pos(q, r, s);
-
-        joueur.getCarteEsprit().getCube().placer(pos);
-
-        Case* caseCube = joueur.getPlateau().trouverCase(q, r, s);
-        if (caseCube != nullptr) {
-            caseCube->poserCube();
-        }
-    }
-        
-        if (joueurJson.contains("cartesActives")) {
-            for (const auto& nomCarteJson : joueurJson["cartesActives"]) {
-                std::string nomCarte = nomCarteJson;
-                
-                for (const auto& carteJson : dataCartes["cartes"]) {
-                    CarteAnimal carte(carteJson);
-                    
-                    if (carte.getNom() == nomCarte) {
-                        joueur.ajouterCarteActive(carte);
-                        break;
-                    }
-                }
-            }
-        }
-        
-        joueurs_.push_back(joueur);
-    }
-    
     for (int couleurInt : sauvegarde["sac"]) {
         Jeton jeton(static_cast<Couleur>(couleurInt));
         sac_.ajouterJeton(jeton);
     }
-    
+
     for (const auto& groupeJson : sauvegarde["plateauCentral"]) {
         std::vector<Jeton> jetons;
-        
+
         for (int couleurInt : groupeJson) {
             Jeton jeton(static_cast<Couleur>(couleurInt));
             jetons.push_back(jeton);
         }
-        
+
         GroupeJetons groupe(jetons);
         plateauCentral_.ajouterGroupe(groupe);
     }
-    
+
     cartesAnimauxVisibles_.clear();
-    
+
     if (sauvegarde.contains("cartesAnimauxVisibles")) {
         for (const auto& nomCarteJson : sauvegarde["cartesAnimauxVisibles"]) {
             std::string nomCarte = nomCarteJson;
-            
+
             for (const auto& carteJson : dataCartes["cartes"]) {
                 CarteAnimal carte(carteJson);
-                
+
                 if (carte.getNom() == nomCarte) {
                     cartesAnimauxVisibles_.push_back(carte);
                     break;
@@ -754,10 +740,11 @@ void Jeu::reprendrePartie() {
             }
         }
     }
-    
-    std::cout << "\nPartie reprise depuis sauvegarde_partie.json\n";
-}
 
+    modeSolo_ = (joueurs_.size() == 1);
+
+    std::cout << "\nPartie reprise\n";
+}
 
 void Jeu::gererFinTourSolo(bool carteAnimalPrise) {
 
