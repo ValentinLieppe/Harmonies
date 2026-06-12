@@ -65,15 +65,40 @@ private:
     CubeEsprit cube_;
     Couleur couleurPts_;
     bool ptsParGroupe_;
+
 public:
-    
-    explicit CarteEsprit(const std::string& nom, int nbCubes, const std::vector<size_t>& pts, const Motif& m, Couleur c, bool groupe)
-        : Carte(nom, nbCubes, pts, m), couleurPts_(c), ptsParGroupe_(groupe) {}
-    CubeEsprit getCube() {return cube_;}
-    Couleur getCouleurPoints() {return couleurPts_; }
-    bool ptsParGroupe() {return ptsParGroupe_; }
+    CarteEsprit()
+        : Carte("Esprit", 0, {0}, Motif()),
+          cube_(),
+          couleurPts_(Couleur::Gris),
+          ptsParGroupe_(false) {}
+
+    explicit CarteEsprit(
+        const std::string& nom,
+        int nbCubes,
+        const std::vector<size_t>& pts,
+        const Motif& m,
+        Couleur c,
+        bool groupe
+    )
+        : Carte(nom, nbCubes, pts, m),
+          cube_(Hex(), m),
+          couleurPts_(c),
+          ptsParGroupe_(groupe) {}
+
+    explicit CarteEsprit(const json& data);
+
+    CubeEsprit& getCube() { return cube_; }
+    const CubeEsprit& getCube() const { return cube_; }
+
+    Couleur getCouleurPoints() const { return couleurPts_; }
+    bool ptsParGroupe() const { return ptsParGroupe_; }
+
     void initialiserCube() {}
-    bool estCompletee() const {return cube_.estPlace();}
+
+    bool estCompletee() const override {
+        return cube_.estPlace();
+    }
 };
 
 #endif // CARTE_ANIMAL_H
