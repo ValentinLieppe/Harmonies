@@ -12,6 +12,7 @@ private:
     PlateauPersonnel plateau_;
     std::vector<CarteAnimal> cartesAnimauxActives_;
     std::vector<CarteAnimal> cartesAnimauxCompletees_;
+    CarteEsprit carteEsprit_;
 public:
     Joueur(const std::string& nom, const PlateauPersonnel& plateau) : nom_(nom), plateau_(plateau), cartesAnimauxActives_(), cartesAnimauxCompletees_() {}
 
@@ -57,6 +58,18 @@ public:
             cartesAnimauxActives_.erase(it);
         }
     }
+    void setCarteEsprit(const CarteEsprit& carte) {
+    carteEsprit_ = carte;
+ }
+
+    CarteEsprit& getCarteEsprit() {
+        return carteEsprit_;
+    }
+
+    const CarteEsprit& getCarteEsprit() const {
+        return carteEsprit_;
+    }
 };
 
 #endif // JOUEUR_H
+
