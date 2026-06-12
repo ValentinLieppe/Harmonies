@@ -252,8 +252,8 @@ void Jeu::jouerTour(Joueur& joueur) {
 
     if (prendreCarte == 'o' || prendreCarte == 'O') {
 
-        if (joueur.getCartesActives().size() < 4 &&
-            !cartesAnimauxVisibles_.empty()) {
+    if (joueur.peutPrendreCarte() &&
+       !cartesAnimauxVisibles_.empty()) {
 
             std::cout << "\nCartes disponibles :\n";
 
