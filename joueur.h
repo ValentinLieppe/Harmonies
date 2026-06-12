@@ -36,6 +36,23 @@ public:
     bool peutPrendreCarte() const {
         return cartesAnimauxActives_.size() < 4;
     }
+    if (!peutPrendreCarte()) {
+        throw std::runtime_error(
+            "Maximum de cartes actives atteint"
+        );
+    }
+
+    cartesAnimauxActives_.push_back(carte);
+}
+    
+    
+   bool peutPrendreCarte() const {
+    if (carteEsprit_.estCompletee()) {
+        return cartesAnimauxActives_.size() < 4;
+    }
+
+    return cartesAnimauxActives_.size() < 3;
+}
     
     std::vector<CarteAnimal>& getCartesActives() {
         return cartesAnimauxActives_;
@@ -72,3 +89,4 @@ public:
 };
 
 #endif // JOUEUR_H
+

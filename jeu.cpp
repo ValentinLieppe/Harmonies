@@ -596,6 +596,7 @@ void Jeu::reprendrePartie() {
         return;
     }
     
+    
     if (!fichierCartes) {
         std::cerr << "Erreur : impossible d'ouvrir data/cartes_animal.json\n";
         return;
@@ -641,8 +642,23 @@ void Jeu::reprendrePartie() {
             if (carte.getNom() == nomCarteEsprit) {
                 joueur.setCarteEsprit(carte);
                 break;
+        
+        if (joueurJson.contains("cartesActives")) {
+            for (const auto& nomCarteJson : joueurJson["cartesActives"]) {
+                std::string nomCarte = nomCarteJson;
+                
+                for (const auto& carteJson : dataCartes["cartes"]) {
+                    CarteAnimal carte(carteJson);
+                    
+                    if (carte.getNom() == nomCarte) {
+                        joueur.ajouterCarteActive(carte);
+                        break;
+                    }
+                }
             }
         }
+        
+        joueurs_.push_back(joueur);
     }
 
     if (joueurJson.contains("cubeEspritPose") &&

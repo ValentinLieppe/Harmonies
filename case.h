@@ -1,0 +1,41 @@
+#ifndef CASE_H
+#define CASE_H
+#include "jeton.h"
+#include "hex.h"
+#include <algorithm>
+
+class Case: public Hex{
+private:
+    std::vector<Jeton> pileJetons_;
+    bool cube_;
+public:
+    Case(int q = 0, int r = 0, int s = 0, bool c = 0) : Hex(q, r, s), cube_(c) {
+    }
+    
+    const std::vector<Jeton>& getPileJetons() const {
+        return pileJetons_;
+    }
+
+    bool ajouterJeton(const Jeton& jeton);
+
+    bool estVide() const {
+        return pileJetons_.empty();
+    }
+
+    size_t hauteurPile() const {
+        return pileJetons_.size();
+    }
+    
+    bool contientCube() const {
+        return cube_;
+    }
+    
+    void poserCube() {
+        cube_ = 1;
+    }
+
+    bool placementJetonPossible(const Jeton& jeton) const;
+};
+
+
+#endif // CASE_H
