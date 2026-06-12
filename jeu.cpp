@@ -442,15 +442,40 @@ void Jeu::chargerCartesEsprit(const std::string& chemin) {
     }
 }
 void Jeu::distribuerCartesEsprit() {
-    if (cartesEsprit_.empty()) {
-        throw std::runtime_error("Aucune carte Esprit chargee.");
+    if (cartesEsprit_.size() < joueurs_.size() * 2) {
+        throw std::runtime_error("Pas assez de cartes Esprit.");
     }
 
-    for (size_t i = 0; i < joueurs_.size(); ++i) {
-        joueurs_[i].setCarteEsprit(cartesEsprit_[i % cartesEsprit_.size()]);
+    for (Joueur& joueur : joueurs_) {
+        CarteEsprit carte1 = cartesEsprit_.back();
+        cartesEsprit_.pop_back();
+
+        CarteEsprit carte2 = cartesEsprit_.back();
+        cartesEsprit_.pop_back();
+
+        std::cout << "\n" << joueur.getNom()
+                  << ", choisissez votre carte Esprit :\n";
+
+        std::cout << "0 : " << carte1.getNom() << "\n";
+        std::cout << "1 : " << carte2.getNom() << "\n";
+
+        int choix;
+        do {
+            std::cout << "Choix : ";
+            std::cin >> choix;
+        } while (choix != 0 && choix != 1);
+
+        if (choix == 0) {
+            joueur.setCarteEsprit(carte1);
+        } else {
+            joueur.setCarteEsprit(carte2);
+        }
+
+        std::cout << "Carte Esprit choisie : "
+                  << joueur.getCarteEsprit().getNom()
+                  << "\n";
     }
 }
-
 
 bool Jeu::conditionFinPartie() const {
     if (sac_.estVide()) {
