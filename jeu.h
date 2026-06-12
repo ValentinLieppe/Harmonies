@@ -19,6 +19,7 @@ private:
     Sac& sac_;                          // référence au sac de jetons    
     PiocheAnimal& piocheAnimaux_;       // référence à la pioche de cartes animal
     std::vector<CarteAnimal> cartesAnimauxVisibles_;
+    std::vector<CarteEsprit> cartesEsprit_;
     bool modeSolo_ = false;
     char typePlateauPersonnel_;
 
@@ -52,6 +53,8 @@ public:
     PiocheAnimal& getPiocheAnimaux();
     const PiocheAnimal& getPiocheAnimaux() const;
     void piocherCarteAnimal();
+    void chargerCartesEsprit(const std::string& chemin);
+    void distribuerCartesEsprit();
 
     const std::vector<CarteAnimal>& getCartesAnimauxVisibles() const;
     std::vector<CarteAnimal>& getCartesAnimauxVisibles();

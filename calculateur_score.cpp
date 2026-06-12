@@ -457,6 +457,7 @@ Score CalculateurScore::calculerScoreTotal() {
     champsVisites_.clear();
     rivieresVisitees_.clear();
     ilesVisitees_.clear();
+    groupesVisites_.clear();
 
     for (const auto& pair : plateau_.getCases()) {
         const Hex& pos = pair.first;
@@ -488,6 +489,13 @@ Score CalculateurScore::calculerScoreTotal() {
         }
         else {
             score.rivieres = 0;
+            }
+        if (carteEsprit_.estCompletee()) {
+            if (carteEsprit_.ptsParGroupe()) {
+                score.carteEsprit += calculerScoreEspritGroupe(pos);
+            }
+            else {
+                score.carteEsprit += calculerScoreEsprit(pos);
             }
         if(carteEsprit_.ptsParGroupe()){
             score.carteEsprit += calculerScoreEspritGroupe(pos);

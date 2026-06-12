@@ -22,6 +22,20 @@ public:
     
     void ajouterCarteActive(const CarteAnimal& carte) {
 
+        if (cartesAnimauxActives_.size() >= 4) {
+            throw std::runtime_error(
+                "Maximum de 4 cartes actives atteint"
+            );
+        }
+
+        cartesAnimauxActives_.push_back(carte);
+    }
+    
+    
+    
+    bool peutPrendreCarte() const {
+        return cartesAnimauxActives_.size() < 4;
+    }
     if (!peutPrendreCarte()) {
         throw std::runtime_error(
             "Maximum de cartes actives atteint"

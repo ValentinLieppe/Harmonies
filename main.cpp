@@ -24,6 +24,9 @@ int main() {
 
         jeu.initialisationDesJoueurs();
 
+        jeu.chargerCartesEsprit("data/cartes_esprit.json");
+        jeu.distribuerCartesEsprit();
+
         if (jeu.getNombreJoueurs() != 1)
             jeu.ordreJoueurs();
 
