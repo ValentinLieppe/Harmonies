@@ -334,7 +334,7 @@
             ]
         },
         {
-            "nom": "Chauve-souris",
+            "nom": "Chauve souris",
             "points": [15,10,6,3],
             "motif": [
                 {
@@ -479,7 +479,7 @@
                     "q":0,
                     "r":0,
                     "s":0,
-                    "jetons": [2.3] 
+                    "jetons": [2,3] 
                 },
                 {
                     "q":-1,
@@ -580,7 +580,7 @@
             ]
         },
         {
-            "nom": "Raton-laveur",
+            "nom": "Raton laveur",
             "points": [12,6],
             "motif": [
                 {
@@ -658,7 +658,7 @@
             ]
         },
         {
-            "nom": "Martin-pecheur",
+            "nom": "Martin pecheur",
             "points": [18,11,5],
             "motif": [
                 {
