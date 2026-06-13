@@ -56,7 +56,6 @@ CentralBoardView::CentralBoardView(QWidget* parent) : QGraphicsView(parent) {
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     
-    // Set a fixed scene size matching the image (700x710)
     scene->setSceneRect(0, 0, 700, 710);
     setFixedSize(400, 400); 
 }
@@ -64,7 +63,6 @@ CentralBoardView::CentralBoardView(QWidget* parent) : QGraphicsView(parent) {
 void CentralBoardView::setPlateauCentral(const PlateauCentral& plateau) {
     scene->clear();
     
-    // Load and draw background image
     QString imgPath = QCoreApplication::applicationDirPath() + "/Images/centralBoard.png";
     if (!QFile::exists(imgPath)) imgPath = QDir::currentPath() + "/Images/centralBoard.png";
     if (!QFile::exists(imgPath)) imgPath = "Images/centralBoard.png";
@@ -77,18 +75,15 @@ void CentralBoardView::setPlateauCentral(const PlateauCentral& plateau) {
 
     const auto& groupes = plateau.getGroupesJetons();
     
-    // Calculated center and radius for the 700x710 image
     qreal centerX = 350.0;
     qreal centerY = 355.0;
     qreal starRadius = 230.0;
     
     for (size_t i = 0; i < groupes.size(); ++i) {
-        // Adjust angle to match the image circles (approximate pentagon)
-        double angle = -M_PI / 2.0 + (i * 2.0 * M_PI / 5.0); 
+        double angle = -M_PI / 2.0 + (i * 2.0 * M_PI / 5.0);
         qreal gx = centerX + starRadius * cos(angle);
         qreal gy = centerY + starRadius * sin(angle);
         
-        // Slot size matches the circles
         qreal slotSize = 140.0;
         ClickableEllipse* slot = new ClickableEllipse(gx - slotSize/2.0, gy - slotSize/2.0, slotSize, slotSize, i, this);
         scene->addItem(slot);
@@ -106,7 +101,7 @@ void CentralBoardView::resizeEvent(QResizeEvent* event) {
 
 void CentralBoardView::drawGroup(const GroupeJetons& groupe, qreal x, qreal y) {
     const auto& jetons = groupe.getJetons();
-    qreal tokenRadius = 35.0; // Larger tokens for the 700px scene
+    qreal tokenRadius = 35.0;
     qreal offset = 42.0;
     
     QPointF positions[3] = {
@@ -125,7 +120,6 @@ void CentralBoardView::drawGroup(const GroupeJetons& groupe, qreal x, qreal y) {
             QBrush(getJetonColor(jetons[i].getCouleur()))
         );
         
-        // Add a subtle highlight/reflection effect
         QGraphicsEllipseItem* shine = scene->addEllipse(
             x + positions[i].x() - tokenRadius * 0.6,
             y + positions[i].y() - tokenRadius * 0.8,

@@ -16,7 +16,7 @@ signals:
 
 private:
     QGraphicsScene* scene;
-    qreal cellSize = 17.5; // Slightly reduced to fit better
+    qreal cellSize = 17.5;
 };
 
 #endif // BOARDVIEW_H

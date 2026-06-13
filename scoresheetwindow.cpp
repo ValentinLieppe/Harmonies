@@ -80,7 +80,6 @@ void ScoreSheetWindow::setupUI(const std::vector<Joueur>& joueurs, FacePlateau f
         results.push_back({joueur.getNom(), score.total(), i});
     }
 
-    // Determine ranking
     std::sort(results.begin(), results.end(), [](const PlayerResult& a, const PlayerResult& b) {
         return a.total > b.total;
     });
@@ -90,7 +89,7 @@ void ScoreSheetWindow::setupUI(const std::vector<Joueur>& joueurs, FacePlateau f
         QString rankText = (rank == 0) ? "🥇 Gagnant" : QString("%1ème").arg(rank + 1);
         QTableWidgetItem* rankItem = new QTableWidgetItem(rankText);
         rankItem->setTextAlignment(Qt::AlignCenter);
-        if (rank == 0) rankItem->setBackground(QColor(251, 192, 45, 100)); // Gold background
+        if (rank == 0) rankItem->setBackground(QColor(251, 192, 45, 100));
         table->setItem(8, playerIdx, rankItem);
     }
 
@@ -102,7 +101,7 @@ void ScoreSheetWindow::setupUI(const std::vector<Joueur>& joueurs, FacePlateau f
         if (results.size() > 1 && results[0].total == results[1].total) {
             winnerLabel->setText("C'est une égalité ! Bravo à tous !");
         } else {
-            winnerLabel->setText(QString("🎉 Félicitations à %1 qui gagne la partie ! 🎉")
+            winnerLabel->setText(QString("Félicitations à %1 qui gagne la partie !")
                                 .arg(QString::fromStdString(results[0].name)));
         }
         winnerLabel->setStyleSheet("font-size: 20px; font-weight: bold; color: #FBC02D; margin-top: 10px;");

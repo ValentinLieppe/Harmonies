@@ -25,7 +25,7 @@ AnimalCardWidget::AnimalCardWidget(const CarteAnimal& carte, QWidget* parent, bo
 
         QLabel* imgLabel = new QLabel(this);
         QPixmap pix(backPath);
-        if (pix.isNull()) pix = QPixmap(100, 172); // Placeholder
+        if (pix.isNull()) pix = QPixmap(100, 172);
         imgLabel->setPixmap(pix.scaled(100, 172, Qt::KeepAspectRatio, Qt::SmoothTransformation));
         imgLabel->setStyleSheet("border-radius: 8px; border: 1px solid #333; background-color: transparent;");
         imgLabel->setAlignment(Qt::AlignCenter);

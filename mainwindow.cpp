@@ -115,14 +115,13 @@ MainWindow::MainWindow(int initialPlayerIdx, char face, QWidget *parent)
     statusLabel->setStyleSheet("background: transparent; color: #FBC02D");
 
     visibleCardsWidget = new QWidget(this);
-    visibleCardsWidget->setFixedWidth(600); // Just enough for 5 cards side-by-side
+    visibleCardsWidget->setFixedWidth(600);
     visibleCardsWidget->setStyleSheet("background: transparent;");
     visibleCardsLayout = new QHBoxLayout(visibleCardsWidget);
     visibleCardsLayout->setContentsMargins(5, 5, 5, 5);
     visibleCardsLayout->setSpacing(5);
     visibleCardsSection->addWidget(visibleCardsWidget);
 
-    // MOVE BUTTONS HERE (Under Pioche)
     QHBoxLayout* actionButtonsLayout = new QHBoxLayout();
     actionButtonsLayout->setSpacing(10);
     
@@ -167,8 +166,7 @@ void MainWindow::triggerUIUpdate() {
 void MainWindow::updateUI() {
     Jeu& jeu = Jeu::getInstance();
     
-    // Check for Spirit card selection (first turn)
-    if (espritsChoisis_.find(currentPlayerIdx) == espritsChoisis_.end() && 
+    if (espritsChoisis_.find(currentPlayerIdx) == espritsChoisis_.end() &&
         !jeu.getJoueurs()[currentPlayerIdx].getCarteEsprit().has_value()) {
         auto& choices = jeu.getChoixEsprits(currentPlayerIdx);
         if (!choices.empty()) {
@@ -182,7 +180,6 @@ void MainWindow::updateUI() {
             
             QHBoxLayout* cardsLayout = new QHBoxLayout();
             for (int i = 0; i < (int)choices.size(); ++i) {
-                // Pass true for faceDown parameter
                 AnimalCardWidget* acw = new AnimalCardWidget(choices[i], &dialog, true);
                 acw->setClickable(true);
                 connect(acw, &AnimalCardWidget::clicked, [&dialog, &choices, i, this]() {
@@ -250,7 +247,6 @@ void MainWindow::updateVisibleCardsUI() {
     
     for (size_t i = 0; i < cards.size(); ++i) {
         AnimalCardWidget* acw = new AnimalCardWidget(cards[i], this);
-        // Keep it clickable as long as phase and turn allow, so we can show the limit popup
         acw->setClickable(phase == TAKE_CARD && !cardTakenThisTurn);
         connect(acw, &AnimalCardWidget::clicked, [this, i]() { onCardClicked(i); });
         visibleCardsLayout->addWidget(acw);
@@ -269,7 +265,6 @@ void MainWindow::updatePlayerCardsUI() {
         
         Joueur& joueur = jeu.getJoueurs()[i];
         
-        // 1. Animal Cards
         const auto& activeCards = joueur.getCartesActives();
         for (size_t j = 0; j < activeCards.size(); ++j) {
             AnimalCardWidget* acw = new AnimalCardWidget(activeCards[j], this);
@@ -283,12 +278,11 @@ void MainWindow::updatePlayerCardsUI() {
             playerCardLayouts[i]->addWidget(acw);
         }
 
-        // 2. Spirit Card
         if (joueur.getCarteEsprit().has_value()) {
             AnimalCardWidget* scw = new AnimalCardWidget(joueur.getCarteEsprit().value(), this);
             if (i == (size_t)currentPlayerIdx && phase == TAKE_CARD) {
                 connect(scw, &AnimalCardWidget::cubeClicked, [this]() {
-                    selectedCardIdxForCube = 999; // Flag for Spirit
+                    selectedCardIdxForCube = 999;
                     phase = PLACE_CUBE;
                     updateUI();
                 });
@@ -375,7 +369,6 @@ void MainWindow::onCellSelected(int q, int r, int s) {
         }
     } else if (phase == PLACE_CUBE && selectedCardIdxForCube != -1) {
         if (selectedCardIdxForCube == 999) {
-            // Handle Spirit Card
             if (!currentJoueur.getCarteEsprit().has_value()) return;
             CarteEsprit& carte = currentJoueur.getCarteEsprit().value();
             CubeEsprit& cube = carte.getCube();
@@ -396,7 +389,6 @@ void MainWindow::onCellSelected(int q, int r, int s) {
             return;
         }
 
-        // Regular Animal Cards
         CarteAnimal& carte = currentJoueur.getCartesActives()[selectedCardIdxForCube];
         auto& cubes = carte.getCubes();
         

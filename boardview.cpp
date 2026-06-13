@@ -18,7 +18,6 @@ BoardView::BoardView(QWidget* parent) : QGraphicsView(parent) {
 void BoardView::setPlateau(const PlateauPersonnel& plateau, bool isCurrentPlayer, char face) {
     scene->clear();
 
-    // Load Background Image
     QString fileName = (face == 'B') ? "boardB.png" : "boardA.png";
     QString imgPath = QCoreApplication::applicationDirPath() + "/Images/" + fileName;
     if (!QFile::exists(imgPath)) imgPath = QDir::currentPath() + "/Images/" + fileName;
@@ -27,7 +26,6 @@ void BoardView::setPlateau(const PlateauPersonnel& plateau, bool isCurrentPlayer
     QPixmap pixmap(imgPath);
     if (!pixmap.isNull()) {
         QGraphicsPixmapItem* bg = scene->addPixmap(pixmap);
-        // Center the pixmap
         bg->setPos(-pixmap.width()/2.0, -pixmap.height()/2.0);
         bg->setZValue(-1);
     }

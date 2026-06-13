@@ -50,8 +50,6 @@ bool setupGame(int& loadedPlayerIdx, char& sideUsed) {
         if (!QFile::exists(dataPath)) dataPath = QDir::currentPath() + "/data/cartes_animal.json";
 
         if (jeu.reprendrePartie(fullPath.toStdString(), dataPath.toStdString(), loadedPlayerIdx)) {
-            // How to get the side from a private member without changing jeu.h?
-            // Actually, we can check the case count of the first player
             if (!jeu.getJoueurs().empty() && jeu.getJoueurs()[0].getPlateau().getCases().size() == 25) {
                 sideUsed = 'B';
             } else {

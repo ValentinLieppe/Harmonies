@@ -11,7 +11,7 @@ BackgroundWidget::BackgroundWidget(QWidget* parent)
     if (!QFile::exists(imgPath)) imgPath = "Images/background.png";
     
     background.load(imgPath);
-    setAttribute(Qt::WA_StyledBackground, false); // Prevent stylesheet from filling background
+    setAttribute(Qt::WA_StyledBackground, false);
 }
 
 void BackgroundWidget::paintEvent(QPaintEvent*) {

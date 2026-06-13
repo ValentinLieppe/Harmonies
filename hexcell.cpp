@@ -29,13 +29,12 @@ HexCell::HexCell(int ql, int rl, int sl, int qv, int rv, int sv, qreal size, QGr
     }
     setPolygon(polygon);
 
-    // Flat-topped axial to pixel
     qreal x = size * 3.0/2.0 * qv;
     qreal y = size * sqrt(3) * (rv + qv / 2.0);
     setPos(x, y);
 
     defaultBrush = QBrush(Qt::transparent); 
-    hoverBrush = QBrush(QColor(251, 192, 45, 100)); // Semi-transparent yellow on hover
+    hoverBrush = QBrush(QColor(251, 192, 45, 100));
     
     setBrush(defaultBrush);
     setPen(Qt::NoPen); 
@@ -44,7 +43,7 @@ HexCell::HexCell(int ql, int rl, int sl, int qv, int rv, int sv, qreal size, QGr
 
 void HexCell::updateHighlight(bool isCurrentPlayer) {
     Q_UNUSED(isCurrentPlayer);
-    setPen(Qt::NoPen); // Force no border even for current player as requested
+    setPen(Qt::NoPen);
 }
 
 void HexCell::setTokens(const std::vector<Jeton>& jetons) {
