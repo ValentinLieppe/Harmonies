@@ -1,0 +1,264 @@
+{
+    "cartes": [
+        {
+            "nom": "Belier",
+            "points": [0, 4, 4],
+            "couleurPoints": 0,
+            "ptsParGroupe": false,
+            "motif": [
+                {
+                "q": 0,
+                "r": 0,
+                "s": 0,
+                "jetons": [0, 0, 0]
+                },
+                {
+                "q": -1,
+                "r": 0,
+                "s": 1,
+                "jetons": [0, 0]
+                }
+            ]
+        },
+        {
+            "nom": "Marmotte",
+            "points": [3, 3, 1],
+            "couleurPoints": 0,
+            "ptsParGroupe": false,
+            "motif": [
+                {
+                "q": 0,
+                "r": 0,
+                "s": 0,
+                "jetons": [0, 0]
+                },
+                {
+                "q": -1,
+                "r": 1,
+                "s": 0,
+                "jetons": [0]
+                },
+                {
+                "q": 1,
+                "r": 0,
+                "s": -1,
+                "jetons": [0]
+                }
+            ]
+        },
+        {
+            "nom": "Chat",
+            "points": [4, 4, 4],
+            "couleurPoints": 5,
+            "ptsParGroupe": true,
+            "motif": [
+                {
+                "q": 0,
+                "r": 0,
+                "s": 0,
+                "jetons": [6, 5]
+                },
+                {
+                "q": 0,
+                "r": -1,
+                "s": 1,
+                "jetons": [3]
+                },
+                {
+                "q": 0,
+                "r": -2,
+                "s": 2,
+                "jetons": [6, 5]
+                }
+            ]
+        },
+        {
+            "nom": "Papillon",
+            "points": [5, 5, 5],
+            "couleurPoints": 4,
+            "ptsParGroupe": true,
+            "motif": [
+                {
+                "q": 0,
+                "r": 0,
+                "s": 0,
+                "jetons": [1]
+                },
+                {
+                "q": -1,
+                "r": 1,
+                "s": 0,
+                "jetons": [4]
+                },
+                {
+                "q": 1,
+                "r": 0,
+                "s": -1,
+                "jetons": [4]
+                },
+                {
+                "q": 0,
+                "r": 1,
+                "s": -1,
+                "jetons": [1]
+                }
+            ]
+        },
+        {
+            "nom": "Libellule",
+            "points": [7, 7, 7],
+            "couleurPoints": 1,
+            "ptsParGroupe": true,
+            "motif": [
+                {
+                "q": 0,
+                "r": 0,
+                "s": 0,
+                "jetons": [1]
+                },
+                {
+                "q": 0,
+                "r": -1,
+                "s": 1,
+                "jetons": [2, 3]
+                },
+                {
+                "q": 0,
+                "r": 1,
+                "s": -1,
+                "jetons": [2, 3]
+                }
+            ]
+        },
+        {
+            "nom": "Hibou",
+            "points": [3, 3, 1],
+            "couleurPoints": 3,
+            "ptsParGroupe": false,
+            "motif": [
+                {
+                "q": 0,
+                "r": 0,
+                "s": 0,
+                "jetons": [2, 3]
+                },
+                {
+                "q": -1,
+                "r": 0,
+                "s": 1,
+                "jetons": [3]
+                },
+                {
+                "q": 0,
+                "r": 1,
+                "s": -1,
+                "jetons": [3]
+                }
+            ]
+        },
+        {
+            "nom": "Cigogne",
+            "points": [0, 6, 6],
+            "couleurPoints": 5,
+            "ptsParGroupe": true,
+            "motif": [
+                {
+                "q": 0,
+                "r": 0,
+                "s": 0,
+                "jetons": [6, 5]
+                },
+                {
+                "q": 0,
+                "r": -1,
+                "s": 1,
+                "jetons": [6, 5]
+                },
+                {
+                "q": 0,
+                "r": -2,
+                "s": 2,
+                "jetons": [4]
+                }
+            ]
+        },
+       {
+            "nom": "Tortue",
+            "points": [2],
+            "couleurPoints": 1,
+            "ptsParGroupe": false,
+            "motif": [
+                {
+                "q": 0,
+                "r": 0,
+                "s": 0,
+                "jetons": [1]
+                },
+                {
+                "q": 0,
+                "r": -1,
+                "s": 1,
+                "jetons": [0, 0]
+                },
+                {
+                "q": 0,
+                "r": 1,
+                "s": -1,
+                "jetons": [1]
+                }
+            ]
+        },
+        {
+            "nom": "Lion",
+            "points": [2, 2, 10],
+            "couleurPoints": 4,
+            "ptsParGroupe": true,
+            "motif": [
+                {
+                "q": 0,
+                "r": 0,
+                "s": 0,
+                "jetons": [4]
+                },
+                {
+                "q": 0,
+                "r": -1,
+                "s": 1,
+                "jetons": [2, 3]
+                },
+                {
+                "q": 0,
+                "r": 1,
+                "s": -1,
+                "jetons": [4]
+                }
+            ]
+        },
+        {
+            "nom": "Cerf",
+            "points": [0, 4, 4],
+            "couleurPoints": 3,
+            "ptsParGroupe": false,
+            "motif": [
+                {
+                "q": 0,
+                "r": 0,
+                "s": 0,
+                "jetons": [2, 3]
+                },
+                {
+                "q": 0,
+                "r": -1,
+                "s": 1,
+                "jetons": [2, 2, 3]
+                },
+                {
+                "q": 0,
+                "r": 1,
+                "s": -1,
+                "jetons": [3]
+                }
+            ]
+        }
+    ]
+}
