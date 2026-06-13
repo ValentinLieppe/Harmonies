@@ -503,8 +503,8 @@ Score CalculateurScore::calculerScoreTotal() {
         else {
             score.carteEsprit += calculerScoreEsprit(pos);
         }
+        }
     }
-
     score.cartesAnimal = 0;
 
     return score;
