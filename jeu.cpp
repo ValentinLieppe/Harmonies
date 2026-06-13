@@ -454,10 +454,7 @@ void Jeu::distribuerCartesEsprit() {
         cartesEsprit_.pop_back();
 
         std::cout << "\n" << joueur.getNom()
-                  << ", choisissez votre carte Esprit :\n";
-
-        std::cout << "0 : " << carte1.getNom() << "\n";
-        std::cout << "1 : " << carte2.getNom() << "\n";
+                  << ", vous avez choisi deux cartes esprits dans la pioche, choisissez votre carte Esprit (0 ou 1) :\n";
 
         int choix;
         do {
