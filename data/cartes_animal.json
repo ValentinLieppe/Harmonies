@@ -2,7 +2,7 @@
     "cartes": [
         {
             "nom": "Ecureuil",
-            "points": [15,9,4],
+            "points": [4,9,15],
             "motif": [
                 {
                     "q":0,
@@ -21,7 +21,7 @@
 
         {
             "nom": "Flamant rose",
-            "points": [16,10,4],
+            "points": [4,10,16],
             "motif": [
                 {
                     "q":0,
@@ -46,7 +46,7 @@
 
         {
             "nom": "Ours",
-            "points": [11,5],
+            "points": [5,11],
             "motif": [
                 {
                     "q":0,
@@ -71,7 +71,7 @@
         
         {
             "nom": "Renard arctique",
-            "points": [17,10,5],
+            "points": [5,10,17],
             "motif": [
                 {
                     "q":0,
@@ -95,7 +95,7 @@
         },
         {
             "nom": "Lievre",
-            "points": [17,10,5],
+            "points": [5,10,17],
             "motif": [
                 {
                     "q":0,
@@ -119,7 +119,7 @@
         }, 
         {
             "nom": "Panthere noire",
-            "points": [11,5],
+            "points": [5,11],
             "motif": [
                 {
                     "q":0,
@@ -143,7 +143,7 @@
         },
         {
             "nom": "Corbeau",
-            "points": [9,4],
+            "points": [4,9],
             "motif": [
                 {
                     "q":0,
@@ -167,7 +167,7 @@
         },
         {
             "nom": "Alligator",
-            "points": [15,9,4],
+            "points": [4,9,15],
             "motif": [
                 {
                     "q":0,
@@ -191,7 +191,7 @@
         },
         {
             "nom": "Paon",
-            "points": [17,10,5],
+            "points": [5,10,17],
             "motif": [
                 {
                     "q":0,
@@ -215,7 +215,7 @@
         },
         {
             "nom": "Saumon",
-            "points": [16,10,6,3],
+            "points": [3,6,10,16],
             "motif": [
                 {
                     "q":0,
@@ -233,7 +233,7 @@
         },
         {
             "nom": "Sanglier",
-            "points": [13,8,4],
+            "points": [4,8,13],
             "motif": [
                 {
                     "q":0,
@@ -251,7 +251,7 @@
         },
         {
             "nom": "Grenouille",
-            "points": [15,10,6,4,2],
+            "points": [2,4,6,10,15],
             "motif": [
                 {
                     "q":0,
@@ -269,7 +269,7 @@
         },
         {
             "nom": "Manchot",
-            "points": [16,10,4],
+            "points": [4,10,16],
             "motif": [
                 {
                     "q":0,
@@ -293,7 +293,7 @@
         },
         {
             "nom": "Coccinelle",
-            "points": [9,4],
+            "points": [4,9],
             "motif": [
                 {
                     "q":0,
@@ -311,7 +311,7 @@
         },
         {
             "nom": "Fennec",
-            "points": [16,9,4],
+            "points": [4,9,16],
             "motif": [
                 {
                     "q":0,
@@ -335,7 +335,7 @@
         },
         {
             "nom": "Chauve souris",
-            "points": [15,10,6,3],
+            "points": [3,6,10,15],
             "motif": [
                 {
                     "q":0,
@@ -353,7 +353,7 @@
         },
         {
             "nom": "Lezard",
-            "points": [16,10,5],
+            "points": [5,10,16],
             "motif": [
                 {
                     "q":0,
@@ -377,7 +377,7 @@
         },
         {
             "nom": "Macaque",
-            "points": [9,4],
+            "points": [4,9],
             "motif": [
                 {
                     "q":0,
@@ -401,7 +401,7 @@
         },
         {
             "nom": "Aigle",
-            "points": [11,5],
+            "points": [5,11],
             "motif": [
                 {
                     "q":0,
@@ -419,7 +419,7 @@
         },
         {
             "nom": "Bourdon",
-            "points": [18,8],
+            "points": [8,18],
             "motif": [
                 {
                     "q":0,
@@ -449,7 +449,7 @@
         },
         {
             "nom": "Herisson",
-            "points": [12,5],
+            "points": [5,12],
             "motif": [
                 {
                     "q":0,
@@ -473,7 +473,7 @@
         },
         {
             "nom": "Koala",
-            "points": [15,10,6,3],
+            "points": [3,6,10,15],
             "motif": [
                 {
                     "q":0,
@@ -491,7 +491,7 @@
         },
         {
             "nom": "Canard",
-            "points": [13,8,4,2],
+            "points": [2,4,8,13],
             "motif": [
                 {
                     "q":0,
@@ -509,7 +509,7 @@
         },
         {
             "nom": "Ara",
-            "points": [14,9,4],
+            "points": [4,9,14],
             "motif": [
                 {
                     "q":0,
@@ -533,7 +533,7 @@
         },
         {
             "nom": "Loup",
-            "points": [16,10,4],
+            "points": [4,10,16],
             "motif": [
                 {
                     "q":0,
@@ -557,7 +557,7 @@
         },
         {
             "nom": "Loutre",
-            "points": [16,10,5],
+            "points": [5,10,16],
             "motif": [
                 {
                     "q":0,
@@ -581,7 +581,7 @@
         },
         {
             "nom": "Raton laveur",
-            "points": [12,6],
+            "points": [6,12],
             "motif": [
                 {
                     "q":0,
@@ -611,7 +611,7 @@
         },
         {
             "nom": "Limande",
-            "points": [16,10,4],
+            "points": [4,10,16],
             "motif": [
                 {
                     "q":0,
@@ -635,7 +635,7 @@
         },
         {
             "nom": "Lama",
-            "points": [12,5],
+            "points": [5,12],
             "motif": [
                 {
                     "q":0,
@@ -659,7 +659,7 @@
         },
         {
             "nom": "Martin pecheur",
-            "points": [18,11,5],
+            "points": [5,11,18],
             "motif": [
                 {
                     "q":0,
@@ -683,7 +683,7 @@
         },
         {
             "nom": "Suricate",
-            "points": [14,9,5,2],
+            "points": [2,5,9,14],
             "motif": [
                 {
                     "q":0,
@@ -701,7 +701,7 @@
         },
         {
             "nom": "Rat",
-            "points": [17,10,5],
+            "points": [5,10,17],
             "motif": [
                 {
                     "q":0,
