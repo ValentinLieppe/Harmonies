@@ -1,6 +1,7 @@
 #include "jeu.h"
 #include <unordered_set>
 #include <fstream>
+#include <random>
 #include "include/json.hpp"
 
 using json = nlohmann::json;
@@ -461,6 +462,10 @@ void Jeu::chargerCartesEsprit(const std::string& chemin) {
     for (const auto& carteJson : data["cartes"]) {
         cartesEsprit_.emplace_back(CarteEsprit(carteJson));
     }
+
+    std::randomdevice rd;
+    std::mt19937 g(rd());
+    std::shuffle(cartesEsprit.begin(), cartesEsprit_.end(), g);
 }
 void Jeu::distribuerCartesEsprit() {
     if (cartesEsprit_.size() < joueurs_.size() * 2) {
