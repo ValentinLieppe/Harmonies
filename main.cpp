@@ -63,10 +63,14 @@ int main() {
     bool enCours = true;
     int tour = 1;
 
-    while (enCours) {
+while (enCours) {
         std::cout << "\n--- Tour " << tour << " ---\n";
 
-        for (Joueur& joueur : jeu.getJoueurs()) {
+        for (size_t i = jeu.getJoueurCourant(); i < jeu.getJoueurs().size(); ++i) {
+            Joueur& joueur = jeu.getJoueurs()[i];
+
+            jeu.setJoueurCourant(i);
+
             std::cout << "C'est au tour de " << joueur.getNom() << " !\n";
             joueur.getPlateau().afficherPlateauPersonnelConsole();
 
@@ -82,6 +86,8 @@ int main() {
                 break;
             }
         }
+
+        jeu.setJoueurCourant(0);
 
         if (enCours) {
             ++tour;
