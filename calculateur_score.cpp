@@ -194,7 +194,7 @@ int CalculateurScore::calculerScoreBatiments(const Hex& pos) {
         return 5;
     }
 
-    return -2;
+    return 0;
 }
 
 std::vector<Hex> CalculateurScore::trouverRiviere(const Hex& depart) {
