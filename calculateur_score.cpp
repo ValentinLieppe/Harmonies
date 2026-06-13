@@ -497,12 +497,6 @@ Score CalculateurScore::calculerScoreTotal() {
             else {
                 score.carteEsprit += calculerScoreEsprit(pos);
             }
-        if(carteEsprit_.ptsParGroupe()){
-            score.carteEsprit += calculerScoreEspritGroupe(pos);
-        }
-        else {
-            score.carteEsprit += calculerScoreEsprit(pos);
-        }
         }
     }
     score.cartesAnimal = 0;
