@@ -1,4 +1,5 @@
 #include "jeu.h"
+#include "calculateur_score.h"
 #include <unordered_set>
 #include <fstream>
 #include "include/json.hpp"
@@ -513,6 +514,7 @@ void Jeu::sauvegarderPartie() const {
     sauvegarde["joueurs"] = json::array();
     sauvegarde["typePlateauPersonnel"] = std::string(1, typePlateauPersonnel_);
     sauvegarde["joueurCourant"] = joueurCourant_;
+    sauvegarde["avecCartesEsprit"] = avecCartesEsprit_;
 
     for (const Joueur& joueur : joueurs_) {
         json joueurJson;
@@ -647,6 +649,7 @@ void Jeu::reprendrePartie() {
 
     typePlateauPersonnel_ =
         sauvegarde["typePlateauPersonnel"].get<std::string>()[0];
+    avecCartesEsprit_ = sauvegarde.value("avecCartesEsprit", true);
     
     if (sauvegarde.contains("joueurCourant")) {
     joueurCourant_ = sauvegarde["joueurCourant"];
@@ -830,3 +833,52 @@ void Jeu::gererFinTourSolo(bool carteAnimalPrise) {
     }
 }
 
+void Jeu::demanderUtilisationCartesEsprit() {
+    char reponse;
+    std::cout << "\nVoulez-vous jouer avec les cartes Esprit ? (o/n) : ";
+    std::cin >> reponse;
+
+    avecCartesEsprit_ = (reponse == 'o' || reponse == 'O');
+}
+void Jeu::afficherScoresFinaux() {
+    std::cout << "\n===== SCORES FINAUX =====\n";
+
+    FacePlateau face;
+    if (typePlateauPersonnel_ == 'A') {
+        face = FacePlateau::A;
+    } else {
+        face = FacePlateau::B;
+    }
+
+    for (Joueur& joueur : joueurs_) {
+        CalculateurScore calculateur(
+            joueur.getPlateau(),
+            joueur.getCartesActives(),
+            joueur.getCarteEsprit(),
+            face,
+            avecCartesEsprit_
+        );
+
+        Score score = calculateur.calculerScoreTotal();
+
+        std::cout << "\nScore de " << joueur.getNom() << " :\n";
+        std::cout << "Arbres : " << score.arbres << "\n";
+        std::cout << "Montagnes : " << score.montagnes << "\n";
+        std::cout << "Champs : " << score.champs << "\n";
+        std::cout << "Batiments : " << score.batiments << "\n";
+        std::cout << "Rivieres : " << score.rivieres << "\n";
+        std::cout << "Iles : " << score.iles << "\n";
+        std::cout << "Cartes animal : " << score.cartesAnimal << "\n";
+        std::cout << "Carte esprit : " << score.carteEsprit << "\n";
+        std::cout << "TOTAL : " << score.total() << "\n";
+
+        if (modeSolo_) {
+            ResultatSolo resultat = calculateur.calculerResultatSolo();
+
+            std::cout << "Etoiles score : " << resultat.etoilesScore << "\n";
+            std::cout << "Etoiles face : " << resultat.etoilesFace << "\n";
+            std::cout << "Etoiles nature : " << resultat.etoilesNature << "\n";
+            std::cout << "Etoiles totales : " << resultat.etoilesTotales << "\n";
+        }
+    }
+}

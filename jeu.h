@@ -23,6 +23,7 @@ private:
     bool modeSolo_ = false;
     char typePlateauPersonnel_;
     size_t joueurCourant_ = 0;
+    bool avecCartesEsprit_ = true;
 
     Jeu()
         : plateauCentral_(PlateauCentral::getInstance()),
@@ -86,6 +87,9 @@ public:
     void gererFinTourSolo(bool carteAnimalPrise);
     size_t getJoueurCourant() const { return joueurCourant_; }
     void setJoueurCourant(size_t i) { joueurCourant_ = i; }
+    void demanderUtilisationCartesEsprit();
+    bool avecCartesEsprit() const { return avecCartesEsprit_; }
+    void afficherScoresFinaux();
 };
 
 
