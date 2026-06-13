@@ -92,6 +92,7 @@ Score CalculateurScore::calculerScoreTotal() {
             } else {
                 score.carteEsprit += calculerScoreEsprit(pos);
             }
+
         }
     }
 

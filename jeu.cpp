@@ -64,22 +64,22 @@ size_t Jeu::getNombreJoueurs() const {
 }
 
 void Jeu::initialiserEsprits(const json& data) {
-    piocheEsprits_.clear();
+    cartesEsprit_.clear();
     for (const auto& item : data) {
-        piocheEsprits_.push_back(CarteEsprit(item));
+        cartesEsprit_.push_back(CarteEsprit(item));
     }
     
     // Mélange
     std::random_device rd;
     std::mt19937 g(rd());
-    std::shuffle(piocheEsprits_.begin(), piocheEsprits_.end(), g);
+    std::shuffle(cartesEsprit_.begin(), cartesEsprit_.end(), g);
     
     // Distribution de 2 par joueur
-    spiritChoices_.clear();
+    choixEsprits_.clear();
     for (size_t i = 0; i < joueurs_.size(); ++i) {
-        for (int k = 0; k < 2 && !piocheEsprits_.empty(); ++k) {
-            spiritChoices_[(int)i].push_back(piocheEsprits_.back());
-            piocheEsprits_.pop_back();
+        for (int k = 0; k < 2 && !cartesEsprit_.empty(); ++k) {
+            choixEsprits_[(int)i].push_back(cartesEsprit_.back());
+            cartesEsprit_.pop_back();
         }
     }
 }
@@ -254,6 +254,15 @@ void Jeu::jouerTour(Joueur& joueur) {
         }
     }
 
+    std::cout << "\nCarte Esprit : "
+          << joueur.getCarteEsprit()->getNom();
+
+    if (joueur.getCarteEsprit()->estCompletee()) {
+        std::cout << " (cube deja pose)\n";
+    } else {
+        std::cout << " (cube non pose)\n";
+    }
+
         
     //piocher carte animal
     bool carteAnimalPrise = false;
@@ -264,8 +273,8 @@ void Jeu::jouerTour(Joueur& joueur) {
 
     if (prendreCarte == 'o' || prendreCarte == 'O') {
 
-        if (joueur.getCartesActives().size() < 4 &&
-            !cartesAnimauxVisibles_.empty()) {
+    if (joueur.peutPrendreCarte() &&
+       !cartesAnimauxVisibles_.empty()) {
 
             std::cout << "\nCartes disponibles :\n";
 
@@ -340,6 +349,11 @@ void Jeu::jouerTour(Joueur& joueur) {
         Hex pos(q, r, s);
         
         Case* caseCube = plateau.trouverCase(q, r, s);
+
+        if (caseCube == nullptr) {
+            std::cout << "Cette case n'existe pas.\n";
+            continue;
+        }
         
         if (caseCube->contientCube()) {
             std::cout << "Un cube est déjà posé à cette position...\n";
@@ -359,6 +373,43 @@ void Jeu::jouerTour(Joueur& joueur) {
         } else {
             std::cout << "Motif non respecté à cette position.\n";
             continue;
+        }
+    }
+
+    if (!joueur.getCarteEsprit()->estCompletee()) {
+        char poserEsprit;
+
+        std::cout << "\nVoulez-vous poser votre cube Esprit ? (o/n) : ";
+        std::cin >> poserEsprit;
+
+        if (poserEsprit == 'o' || poserEsprit == 'O') {
+            int q, r, s;
+
+            std::cout << "Entrez la position q r s où vous voulez poser le cube Esprit : ";
+            std::cin >> q >> r >> s;
+
+            PlateauPersonnel& plateau = joueur.getPlateau();
+            Hex pos(q, r, s);
+
+            Case* caseCube = plateau.trouverCase(q, r, s);
+
+            if (caseCube == nullptr) {
+                std::cout << "Cette case n'existe pas.\n";
+            }
+            else if (caseCube->contientCube()) {
+                std::cout << "Un cube est déjà posé à cette position.\n";
+            }
+            else if (joueur.getCarteEsprit()->getCube().motifRespecteOrientation(plateau, pos)) {
+                joueur.getCarteEsprit()->getCube().placer(pos);
+                caseCube->poserCube();
+
+                std::cout << "Cube Esprit pose sur la carte "
+                        << joueur.getCarteEsprit()->getNom()
+                        << " en (" << q << ", " << r << ", " << s << ").\n";
+            }
+            else {
+                std::cout << "Motif Esprit non respecte a cette position.\n";
+            }
         }
     }
 
@@ -395,6 +446,57 @@ void Jeu::piocherCarteAnimal() {
     }
 }
 
+void Jeu::chargerCartesEsprit(const std::string& chemin) {
+    std::ifstream fichier(chemin);
+
+    if (!fichier) {
+        throw std::runtime_error("Impossible d'ouvrir le fichier des cartes Esprit : " + chemin);
+    }
+
+    json data;
+    fichier >> data;
+
+    cartesEsprit_.clear();
+
+    for (const auto& carteJson : data["cartes"]) {
+        cartesEsprit_.emplace_back(CarteEsprit(carteJson));
+    }
+}
+void Jeu::distribuerCartesEsprit() {
+    if (cartesEsprit_.size() < joueurs_.size() * 2) {
+        throw std::runtime_error("Pas assez de cartes Esprit.");
+    }
+
+    for (Joueur& joueur : joueurs_) {
+        CarteEsprit carte1 = cartesEsprit_.back();
+        cartesEsprit_.pop_back();
+
+        CarteEsprit carte2 = cartesEsprit_.back();
+        cartesEsprit_.pop_back();
+
+        std::cout << "\n" << joueur.getNom()
+                  << ", choisissez votre carte Esprit :\n";
+
+        std::cout << "0 : " << carte1.getNom() << "\n";
+        std::cout << "1 : " << carte2.getNom() << "\n";
+
+        int choix;
+        do {
+            std::cout << "Choix : ";
+            std::cin >> choix;
+        } while (choix != 0 && choix != 1);
+
+        if (choix == 0) {
+            joueur.setCarteEsprit(carte1);
+        } else {
+            joueur.setCarteEsprit(carte2);
+        }
+
+        std::cout << "Carte Esprit choisie : "
+                  << joueur.getCarteEsprit()->getNom()
+                  << "\n";
+    }
+}
 
 bool Jeu::conditionFinPartie() const {
     if (sac_.estVide()) {
@@ -420,13 +522,28 @@ void Jeu::sauvegarderPartie(const std::string& filename, int currentPlayerIdx) c
     sauvegarde["modeSolo"] = modeSolo_;
     sauvegarde["currentPlayerIdx"] = currentPlayerIdx;
     sauvegarde["joueurs"] = json::array();
+    sauvegarde["typePlateauPersonnel"] = std::string(1, typePlateauPersonnel_);
 
     for (const Joueur& joueur : joueurs_) {
         json joueurJson;
-        joueurJson["nom"] = joueur.getNom();
-        joueurJson["plateau"] = json::array();
-        joueurJson["cartesActives"] = json::array();
-        joueurJson["cartesCompletees"] = json::array();
+
+
+    joueurJson["nom"] = joueur.getNom();
+
+    joueurJson["carteEsprit"] = joueur.getCarteEsprit()->getNom();
+
+    joueurJson["cubeEspritPose"] = joueur.getCarteEsprit()->estCompletee();
+
+    if (joueur.getCarteEsprit()->estCompletee()) {
+        Hex pos = joueur.getCarteEsprit()->getCube().getEmplacement();
+
+        joueurJson["cubeEspritQ"] = pos.getQ();
+        joueurJson["cubeEspritR"] = pos.getR();
+        joueurJson["cubeEspritS"] = pos.getS();
+    }
+
+    joueurJson["plateau"] = json::array();
+    joueurJson["cartesActives"] = json::array();
 
         for (const CarteAnimal& carte : joueur.getCartesActives()) {
             json c;
@@ -594,10 +711,10 @@ bool Jeu::reprendrePartie(const std::string& filename, const std::string& dataPa
     } catch (...) {
         return false;
     }
+    modeSolo_ = (joueurs_.size() == 1);
 
-    return true;
+    std::cout << "\nPartie reprise\n";
 }
-
 
 void Jeu::gererFinTourSolo(bool carteAnimalPrise) {
 

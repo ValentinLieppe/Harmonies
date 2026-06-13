@@ -101,7 +101,7 @@ MainWindow::MainWindow(int initialPlayerIdx, QWidget *parent)
     QVBoxLayout* centralStuffLayout = new QVBoxLayout();
     QLabel* centralLabel = new QLabel("Plateau Central", this);
     centralLabel->setAlignment(Qt::AlignCenter);
-    centralLabel->setStyleSheet("font-weight: bold;");
+    centralLabel->setStyleSheet("font-weight: bold;color: white;");
     centralStuffLayout->addWidget(centralLabel);
     
     centralBoardView = new CentralBoardView(this);
@@ -114,7 +114,7 @@ MainWindow::MainWindow(int initialPlayerIdx, QWidget *parent)
     QVBoxLayout* visibleCardsSection = new QVBoxLayout();
     QLabel* visibleCardsLabel = new QLabel("Pioche Commune", this);
     visibleCardsLabel->setAlignment(Qt::AlignCenter);
-    visibleCardsLabel->setStyleSheet("font-weight: bold;");
+    visibleCardsLabel->setStyleSheet("font-weight: bold;color: white;");
     visibleCardsSection->addWidget(visibleCardsLabel);
     
     visibleCardsWidget = new QWidget(this);
@@ -170,8 +170,8 @@ void MainWindow::updateUI() {
     Jeu& jeu = Jeu::getInstance();
     
     // Check for Spirit card selection (first turn)
-    if (spiritChosen_.find(currentPlayerIdx) == spiritChosen_.end()) {
-        auto& choices = jeu.getSpiritChoice(currentPlayerIdx);
+    if (espritsChoisis_.find(currentPlayerIdx) == espritsChoisis_.end()) {
+        auto& choices = jeu.getChoixEsprits(currentPlayerIdx);
         if (!choices.empty()) {
             QDialog dialog(this);
             dialog.setWindowTitle("Choix de la Carte Esprit");
@@ -186,14 +186,14 @@ void MainWindow::updateUI() {
                 AnimalCardWidget* acw = new AnimalCardWidget(choices[i], &dialog);
                 acw->setClickable(true);
                 connect(acw, &AnimalCardWidget::clicked, [&dialog, &choices, i, this]() {
-                    Jeu::getInstance().getJoueurs()[currentPlayerIdx].setSpiritCard(choices[i]);
+                    Jeu::getInstance().getJoueurs()[currentPlayerIdx].setCarteEsprit(choices[i]);
                     dialog.accept();
                 });
                 cardsLayout->addWidget(acw);
             }
             layout->addLayout(cardsLayout);
             dialog.exec();
-            spiritChosen_.insert(currentPlayerIdx);
+            espritsChoisis_.insert(currentPlayerIdx);
         }
     }
 
@@ -282,8 +282,8 @@ void MainWindow::updatePlayerCardsUI() {
         }
 
         // 2. Spirit Card
-        if (joueur.getSpiritCard().has_value()) {
-            AnimalCardWidget* scw = new AnimalCardWidget(joueur.getSpiritCard().value(), this);
+        if (joueur.getCarteEsprit().has_value()) {
+            AnimalCardWidget* scw = new AnimalCardWidget(joueur.getCarteEsprit().value(), this);
             if (i == (size_t)currentPlayerIdx && phase == TAKE_CARD) {
                 connect(scw, &AnimalCardWidget::cubeClicked, [this]() {
                     selectedCardIdxForCube = 999; // Flag for Spirit
@@ -374,8 +374,8 @@ void MainWindow::onCellSelected(int q, int r, int s) {
     } else if (phase == PLACE_CUBE && selectedCardIdxForCube != -1) {
         if (selectedCardIdxForCube == 999) {
             // Handle Spirit Card
-            if (!currentJoueur.getSpiritCard().has_value()) return;
-            CarteEsprit& carte = currentJoueur.getSpiritCard().value();
+            if (!currentJoueur.getCarteEsprit().has_value()) return;
+            CarteEsprit& carte = currentJoueur.getCarteEsprit().value();
             CubeEsprit& cube = carte.getCube();
             Hex pos(q, r, s);
             

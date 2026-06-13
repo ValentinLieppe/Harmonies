@@ -9,7 +9,7 @@
 #include <QDialog>
 
 AnimalCardWidget::AnimalCardWidget(const CarteAnimal& carte, QWidget* parent)
-    : QFrame(parent), animalName(QString::fromStdString(carte.getNom())), isSpirit(false) {
+    : QFrame(parent), animalName(QString::fromStdString(carte.getNom())), estEsprit(false) {
     setFrameStyle(QFrame::NoFrame);
     setMinimumSize(90, 140);
     setStyleSheet("AnimalCardWidget { background: transparent; border: none; }");
@@ -25,8 +25,8 @@ AnimalCardWidget::AnimalCardWidget(const CarteAnimal& carte, QWidget* parent)
 
     if (!fullImagePath.isEmpty() && !QPixmap(fullImagePath).isNull()) {
         QLabel* imgLabel = new QLabel(this);
-        imgLabel->setPixmap(QPixmap(fullImagePath).scaled(85, 110, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-        imgLabel->setStyleSheet("border-radius: 8px; border: 1px solid #333; background-color: black;");
+        imgLabel->setPixmap(QPixmap(fullImagePath).scaled(100, 172, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        imgLabel->setStyleSheet("background-color: black; border: none;");
         imgLabel->setAlignment(Qt::AlignCenter);
         mainLayout->addWidget(imgLabel);
     } else {
@@ -34,7 +34,7 @@ AnimalCardWidget::AnimalCardWidget(const CarteAnimal& carte, QWidget* parent)
         nameLabel->setWordWrap(true);
         nameLabel->setAlignment(Qt::AlignCenter);
         nameLabel->setFont(QFont("Arial", 8, QFont::Bold));
-        nameLabel->setStyleSheet("background-color: black; border: 1px solid #333; border-radius: 8px; min-height: 80px; color: #E0E0E0;");
+        nameLabel->setStyleSheet("background-color: black; border: none; min-height: 80px; color: #E0E0E0;");
         mainLayout->addWidget(nameLabel);
     }
 
@@ -62,8 +62,10 @@ AnimalCardWidget::AnimalCardWidget(const CarteAnimal& carte, QWidget* parent)
     mainLayout->addWidget(bottomContainer);
 }
 
+
+//Variante pour les cartes esprits
 AnimalCardWidget::AnimalCardWidget(const CarteEsprit& carte, QWidget* parent)
-    : QFrame(parent), animalName(QString::fromStdString(carte.getNom())), isSpirit(true) {
+    : QFrame(parent), animalName(QString::fromStdString(carte.getNom())), estEsprit(true) {
     setFrameStyle(QFrame::NoFrame);
     setMinimumSize(90, 140);
     setStyleSheet("AnimalCardWidget { background: transparent; border: none; }");
@@ -118,7 +120,7 @@ AnimalCardWidget::AnimalCardWidget(const CarteEsprit& carte, QWidget* parent)
 void AnimalCardWidget::onZoomClicked() {
     if (fullImagePath.isEmpty()) return;
     QDialog* zoomDialog = new QDialog(this);
-    zoomDialog->setWindowTitle("Aperçu - " + animalName);
+    zoomDialog->setWindowTitle("Aperçu - " + QCoreApplication::applicationDirPath());
     QVBoxLayout* layout = new QVBoxLayout(zoomDialog);
     QLabel* largeImg = new QLabel(zoomDialog);
     QPixmap pix(fullImagePath);

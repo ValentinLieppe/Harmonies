@@ -56,7 +56,7 @@ private:
     enum Phase { SELECT_GROUP, PLACE_JETONS, TAKE_CARD, PLACE_CUBE } phase;
     std::vector<Jeton> jetonsToPlace;
     bool cardTakenThisTurn = false;
-    std::set<int> spiritChosen_;
+    std::set<int> espritsChoisis_;
     
     void updateUI();
     void triggerUIUpdate();

@@ -25,7 +25,7 @@ protected:
 
 private:
     bool isClickable = false;
-    bool isSpirit = false;
+    bool estEsprit = false;
     QString fullImagePath;
     QString animalName;
 };

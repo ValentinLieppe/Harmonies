@@ -6,7 +6,7 @@ BoardView::BoardView(QWidget* parent) : QGraphicsView(parent) {
     setScene(scene);
     setRenderHint(QPainter::Antialiasing);
     setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
-    setBackgroundBrush(Qt::transparent);
+    setBackgroundBrush(QColor(18, 18, 18));
     setFrameShape(QFrame::NoFrame);
     setInteractive(true);
 }
