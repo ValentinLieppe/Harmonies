@@ -27,7 +27,7 @@ int main() {
     jeu.demanderUtilisationCartesEsprit();
     
     if (jeu.avecCartesEsprit()) {
-        jeu.chargerCartesEsprit("cartes_esprit.json");
+        jeu.chargerCartesEsprit("data/cartes_esprit.json");
         jeu.distribuerCartesEsprit();
     }
 
