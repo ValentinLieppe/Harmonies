@@ -840,4 +840,45 @@ void Jeu::demanderUtilisationCartesEsprit() {
 
     avecCartesEsprit_ = (reponse == 'o' || reponse == 'O');
 }
+void Jeu::afficherScoresFinaux() {
+    std::cout << "\n===== SCORES FINAUX =====\n";
 
+    FacePlateau face;
+    if (typePlateauPersonnel_ == 'A') {
+        face = FacePlateau::A;
+    } else {
+        face = FacePlateau::B;
+    }
+
+    for (Joueur& joueur : joueurs_) {
+        CalculateurScore calculateur(
+            joueur.getPlateau(),
+            joueur.getCartesActives(),
+            joueur.getCarteEsprit(),
+            face,
+            avecCartesEsprit_
+        );
+
+        Score score = calculateur.calculerScoreTotal();
+
+        std::cout << "\nScore de " << joueur.getNom() << " :\n";
+        std::cout << "Arbres : " << score.arbres << "\n";
+        std::cout << "Montagnes : " << score.montagnes << "\n";
+        std::cout << "Champs : " << score.champs << "\n";
+        std::cout << "Batiments : " << score.batiments << "\n";
+        std::cout << "Rivieres : " << score.rivieres << "\n";
+        std::cout << "Iles : " << score.iles << "\n";
+        std::cout << "Cartes animal : " << score.cartesAnimal << "\n";
+        std::cout << "Carte esprit : " << score.carteEsprit << "\n";
+        std::cout << "TOTAL : " << score.total() << "\n";
+
+        if (modeSolo_) {
+            ResultatSolo resultat = calculateur.calculerResultatSolo();
+
+            std::cout << "Etoiles score : " << resultat.etoilesScore << "\n";
+            std::cout << "Etoiles face : " << resultat.etoilesFace << "\n";
+            std::cout << "Etoiles nature : " << resultat.etoilesNature << "\n";
+            std::cout << "Etoiles totales : " << resultat.etoilesTotales << "\n";
+        }
+    }
+}
