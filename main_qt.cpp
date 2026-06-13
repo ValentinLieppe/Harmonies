@@ -13,9 +13,10 @@
 
 using json = nlohmann::json;
 
-bool setupGame(int& loadedPlayerIdx) {
+bool setupGame(int& loadedPlayerIdx, char& sideUsed) {
     Jeu& jeu = Jeu::getInstance();
     loadedPlayerIdx = 0;
+    sideUsed = 'A';
     
     QMessageBox startBox;
     startBox.setWindowTitle("Harmonies - Accueil");
@@ -36,23 +37,30 @@ bool setupGame(int& loadedPlayerIdx) {
         
         if (files.isEmpty()) {
             QMessageBox::warning(nullptr, "Erreur", "Aucune sauvegarde trouvée dans :\n" + appDir);
-            return setupGame(loadedPlayerIdx);
+            return setupGame(loadedPlayerIdx, sideUsed);
         }
         
         bool ok;
         QString file = QInputDialog::getItem(nullptr, "Reprendre Sauvegarde", 
                                             "Choisissez une sauvegarde :", files, 0, false, &ok);
-        if (!ok) return setupGame(loadedPlayerIdx);
+        if (!ok) return setupGame(loadedPlayerIdx, sideUsed);
         
         QString fullPath = appDir + "/" + file;
         QString dataPath = appDir + "/data/cartes_animal.json";
         if (!QFile::exists(dataPath)) dataPath = QDir::currentPath() + "/data/cartes_animal.json";
 
         if (jeu.reprendrePartie(fullPath.toStdString(), dataPath.toStdString(), loadedPlayerIdx)) {
+            // How to get the side from a private member without changing jeu.h?
+            // Actually, we can check the case count of the first player
+            if (!jeu.getJoueurs().empty() && jeu.getJoueurs()[0].getPlateau().getCases().size() == 25) {
+                sideUsed = 'B';
+            } else {
+                sideUsed = 'A';
+            }
             return true;
         } else {
             QMessageBox::critical(nullptr, "Erreur", "La reprise de la partie a échoué. Vérifiez l'intégrité du fichier de sauvegarde.");
-            return setupGame(loadedPlayerIdx);
+            return setupGame(loadedPlayerIdx, sideUsed);
         }
     }
 
@@ -68,11 +76,11 @@ bool setupGame(int& loadedPlayerIdx) {
 
     QStringList sides;
     sides << "A" << "B";
-    QString side = QInputDialog::getItem(nullptr, "Harmonies - Setup",
+    QString sideChoice = QInputDialog::getItem(nullptr, "Harmonies - Setup",
                                          "Choisissez le côté du plateau pour cette partie (A recommandé pour débuter) :",
                                          sides, 0, false, &ok);
     if (!ok) return false;
-    char sideChar = side.at(0).toLatin1();
+    sideUsed = sideChoice.at(0).toLatin1();
     
     for (int i = 0; i < nbJoueurs; ++i) {
         QString name = QInputDialog::getText(nullptr, "Harmonies - Setup", 
@@ -93,7 +101,7 @@ bool setupGame(int& loadedPlayerIdx) {
         }
         
         noms.insert(stdName);
-        joueurs.push_back(Joueur(stdName, PlateauPersonnel(sideChar)));
+        joueurs.push_back(Joueur(stdName, PlateauPersonnel(sideUsed)));
     }
     
     jeu.initialiser(joueurs);
@@ -122,9 +130,7 @@ bool setupGame(int& loadedPlayerIdx) {
     jeu.getSac().initialiser();
     
     QString dataPath = QCoreApplication::applicationDirPath() + "/data/cartes_animal.json";
-    if (!QFile::exists(dataPath)) {
-        dataPath = QDir::currentPath() + "/data/cartes_animal.json";
-    }
+    if (!QFile::exists(dataPath)) dataPath = QDir::currentPath() + "/data/cartes_animal.json";
 
     if (!QFile::exists(dataPath)) {
         QMessageBox::critical(nullptr, "Erreur", "Le fichier cartes_animal.json est introuvable.");
@@ -143,14 +149,14 @@ bool setupGame(int& loadedPlayerIdx) {
     jeu.getPiocheAnimaux().initialiserJSON(data["cartes"]);
     
     // Chargement des Cartes Esprit
-    QString cheminDonneesEsprit = QCoreApplication::applicationDirPath() + "/data/cartes_esprit.json";
-    if (!QFile::exists(cheminDonneesEsprit)) cheminDonneesEsprit = QDir::currentPath() + "/data/cartes_esprit.json";
+    QString spiritDataPath = QCoreApplication::applicationDirPath() + "/data/cartes_esprit.json";
+    if (!QFile::exists(spiritDataPath)) spiritDataPath = QDir::currentPath() + "/data/cartes_esprit.json";
     
-    if (QFile::exists(cheminDonneesEsprit)) {
-        std::ifstream fichierEsprit(cheminDonneesEsprit.toStdString());
-        json donneesEsprit;
-        fichierEsprit >> donneesEsprit;
-        jeu.initialiserEsprits(donneesEsprit["cartes"]);
+    if (QFile::exists(spiritDataPath)) {
+        std::ifstream spiritFile(spiritDataPath.toStdString());
+        json spiritData;
+        spiritFile >> spiritData;
+        jeu.initialiserEsprits(spiritData["cartes"]);
     }
     
     int nbGroupes = (nbJoueurs == 1) ? 3 : 5;
@@ -168,21 +174,21 @@ bool setupGame(int& loadedPlayerIdx) {
 
 int main(int argc, char *argv[]) {
     QApplication a(argc, argv);
-    a.setWindowIcon(QIcon("Resources/icons/app.icns"));    
+    a.setWindowIcon(QIcon("Resources/icons/app.icns"));
+
+    
     
     int loadedPlayerIdx = 0;
-    if (!setupGame(loadedPlayerIdx)) {
+    char sideUsed = 'A';
+    if (!setupGame(loadedPlayerIdx, sideUsed)) {
         return 0;
     }
     
-    MainWindow w(loadedPlayerIdx);
-
+    MainWindow w(loadedPlayerIdx, sideUsed);
     QPalette palette = w.palette();
     palette.setColor(QPalette::Window, QColor(18, 18, 18));
     w.setAutoFillBackground(true);
     w.setPalette(palette);
-
-    w.show();
     w.show();
     return a.exec();
 }

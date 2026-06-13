@@ -57,6 +57,20 @@ public:
     bool operator==(const CarteAnimal& other) const {
         return getNom() == other.getNom();
     }
+    
+    size_t getScore() const {
+        if (nbCubesPoses() == 0) {
+            return 0;
+        }
+    
+        size_t index = nbCubesPoses() - 1;
+    
+        if (index >= getPoints().size()) {
+            return 0;
+        }
+    
+        return getPoints()[index];
+    }
 };
 std::ostream& operator<<(std::ostream& os, const Carte& ca);
 

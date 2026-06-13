@@ -49,7 +49,9 @@ CentralBoardView::CentralBoardView(QWidget* parent) : QGraphicsView(parent) {
     setScene(scene);
     setRenderHint(QPainter::Antialiasing);
     setRenderHint(QPainter::SmoothPixmapTransform);
-    setBackgroundBrush(QColor(18, 18, 18));
+    setBackgroundBrush(Qt::transparent);
+    setAttribute(Qt::WA_StyledBackground, true);
+    setAutoFillBackground(false);
     setFrameShape(QFrame::NoFrame);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);

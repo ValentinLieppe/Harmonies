@@ -58,7 +58,7 @@ void ScoreSheetWindow::setupUI(const std::vector<Joueur>& joueurs, FacePlateau f
         const auto& completed = joueur.getCartesCompletees();
         allCards.insert(allCards.end(), completed.begin(), completed.end());
         
-        CalculateurScore calc(joueur.getPlateau(), allCards, face, joueur.getCarteEsprit());
+        CalculateurScore calc(joueur.getPlateau(), allCards, joueur.getCarteEsprit().value(), face);
         Score score = calc.calculerScoreTotal();
         
         table->setItem(0, i, new QTableWidgetItem(QString::number(score.arbres)));

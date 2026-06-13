@@ -7,7 +7,6 @@
 
 #include <vector>
 #include <set>
-#include <optional>
 
 enum class FacePlateau {
     A,
@@ -42,13 +41,16 @@ class CalculateurScore {
 private:
     const PlateauPersonnel& plateau_;
     std::vector<CarteAnimal> cartesAnimaux_;
-    std::optional<CarteEsprit> carteEsprit_;
+    CarteEsprit carteEsprit_;
     FacePlateau face_;
 
     std::set<Hex> champsVisites_;
     std::set<Hex> rivieresVisitees_;
     std::set<Hex> ilesVisitees_;
     std::set<Hex> groupesVisites_;
+
+    bool avecCarteEsprit_;
+    int calculerScoreCartesAnimal() const;
 
     const Case* getCase(const Hex& pos) const;
 
@@ -81,12 +83,13 @@ private:
     int calculerEtoilesScoreSolo(int score) const;
 
 public:
-    CalculateurScore(
-        const PlateauPersonnel& plateau,
-        const std::vector<CarteAnimal>& cartesAnimaux,
-        FacePlateau face,
-        std::optional<CarteEsprit> carteEsprit = std::nullopt
-    );
+   CalculateurScore(
+    const PlateauPersonnel& plateau,
+    const std::vector<CarteAnimal>& cartesAnimaux,
+    const CarteEsprit carteEsprit,
+    FacePlateau face,
+    bool avecCarteEsprit = true
+);
 
     Score calculerScoreTotal();
 

@@ -15,7 +15,7 @@
 class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
-    MainWindow(int initialPlayerIdx = 0, QWidget *parent = nullptr);
+    MainWindow(int initialPlayerIdx = 0, char face = 'A', QWidget *parent = nullptr);
     ~MainWindow();
 
 private slots:
@@ -37,6 +37,7 @@ private:
     
     QLabel* sacStatusLabel;
     QLabel* piocheStatusLabel;
+    QLabel* statusLabel;
     
     QWidget* visibleCardsWidget;
     QHBoxLayout* visibleCardsLayout;

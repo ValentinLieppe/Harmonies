@@ -34,20 +34,17 @@ HexCell::HexCell(int ql, int rl, int sl, int qv, int rv, int sv, qreal size, QGr
     qreal y = size * sqrt(3) * (rv + qv / 2.0);
     setPos(x, y);
 
-    defaultBrush = QBrush(QColor(45, 45, 45)); // Dark hex background
-    hoverBrush = QBrush(QColor(70, 70, 70));
+    defaultBrush = QBrush(Qt::transparent); 
+    hoverBrush = QBrush(QColor(251, 192, 45, 100)); // Semi-transparent yellow on hover
     
     setBrush(defaultBrush);
-    setPen(QPen(QColor(80, 80, 80), 1)); // Default gray border
+    setPen(Qt::NoPen); 
     setAcceptHoverEvents(true);
 }
 
 void HexCell::updateHighlight(bool isCurrentPlayer) {
-    if (isCurrentPlayer) {
-        setPen(QPen(QColor(251, 192, 45, 180), 1.5)); // Yellowish highlight for active player
-    } else {
-        setPen(QPen(QColor(80, 80, 80), 1)); // Gray for inactive
-    }
+    Q_UNUSED(isCurrentPlayer);
+    setPen(Qt::NoPen); // Force no border even for current player as requested
 }
 
 void HexCell::setTokens(const std::vector<Jeton>& jetons) {
