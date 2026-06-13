@@ -22,6 +22,7 @@ private:
     std::vector<CarteEsprit> cartesEsprit_;
     bool modeSolo_ = false;
     char typePlateauPersonnel_;
+    size_t joueurCourant_ = 0;
 
     Jeu()
         : plateauCentral_(PlateauCentral::getInstance()),
@@ -83,6 +84,8 @@ public:
     void setModeSolo(bool mode) { modeSolo_ = mode; }
 
     void gererFinTourSolo(bool carteAnimalPrise);
+    size_t getJoueurCourant() const { return joueurCourant_; }
+    void setJoueurCourant(size_t i) { joueurCourant_ = i; }
 };
 
 
