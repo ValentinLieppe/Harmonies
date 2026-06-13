@@ -1,4 +1,5 @@
 #include "jeu.h"
+#include "calculateur_score.h"
 #include <unordered_set>
 #include <fstream>
 #include "include/json.hpp"
@@ -513,6 +514,7 @@ void Jeu::sauvegarderPartie() const {
     sauvegarde["joueurs"] = json::array();
     sauvegarde["typePlateauPersonnel"] = std::string(1, typePlateauPersonnel_);
     sauvegarde["joueurCourant"] = joueurCourant_;
+    sauvegarde["avecCartesEsprit"] = avecCartesEsprit_;
 
     for (const Joueur& joueur : joueurs_) {
         json joueurJson;
@@ -647,6 +649,7 @@ void Jeu::reprendrePartie() {
 
     typePlateauPersonnel_ =
         sauvegarde["typePlateauPersonnel"].get<std::string>()[0];
+    avecCartesEsprit_ = sauvegarde.value("avecCartesEsprit", true);
     
     if (sauvegarde.contains("joueurCourant")) {
     joueurCourant_ = sauvegarde["joueurCourant"];
@@ -828,5 +831,13 @@ void Jeu::gererFinTourSolo(bool carteAnimalPrise) {
             }
         }
     }
+}
+
+void Jeu::demanderUtilisationCartesEsprit() {
+    char reponse;
+    std::cout << "\nVoulez-vous jouer avec les cartes Esprit ? (o/n) : ";
+    std::cin >> reponse;
+
+    avecCartesEsprit_ = (reponse == 'o' || reponse == 'O');
 }
 
