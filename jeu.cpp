@@ -512,6 +512,7 @@ void Jeu::sauvegarderPartie() const {
 
     sauvegarde["joueurs"] = json::array();
     sauvegarde["typePlateauPersonnel"] = std::string(1, typePlateauPersonnel_);
+    sauvegarde["joueurCourant"] = joueurCourant_;
 
     for (const Joueur& joueur : joueurs_) {
         json joueurJson;
@@ -646,6 +647,12 @@ void Jeu::reprendrePartie() {
 
     typePlateauPersonnel_ =
         sauvegarde["typePlateauPersonnel"].get<std::string>()[0];
+    
+    if (sauvegarde.contains("joueurCourant")) {
+    joueurCourant_ = sauvegarde["joueurCourant"];
+    } else {
+        joueurCourant_ = 0;
+    }
 
     joueurs_.clear();
 
