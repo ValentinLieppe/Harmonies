@@ -8,8 +8,13 @@ CalculateurScore::CalculateurScore(
     const PlateauPersonnel& plateau,
     const std::vector<CarteAnimal>& cartesAnimaux,
     const CarteEsprit carteEsprit,
-    FacePlateau face
-) : plateau_(plateau), cartesAnimaux_(cartesAnimaux), face_(face), carteEsprit_(carteEsprit) {}
+    FacePlateau face,
+    bool avecCarteEsprit
+) : plateau_(plateau),
+    cartesAnimaux_(cartesAnimaux),
+    carteEsprit_(carteEsprit),
+    face_(face),
+    avecCarteEsprit_(avecCarteEsprit) {}
 
 const Case* CalculateurScore::getCase(const Hex& pos) const {
     return plateau_.trouverCase(pos.getQ(), pos.getR(), pos.getS());
@@ -451,6 +456,16 @@ int CalculateurScore::calculerScoreEspritGroupe(const Hex& pos) {
     return 0;
 }
 
+int CalculateurScore::calculerScoreCartesAnimal() const {
+    int total = 0;
+
+    for (const CarteAnimal& carte : cartesAnimaux_) {
+        total += static_cast<int>(carte.getScore());
+    }
+
+    return total;
+}
+
 Score CalculateurScore::calculerScoreTotal() {
     Score score;
 
@@ -505,7 +520,7 @@ Score CalculateurScore::calculerScoreTotal() {
         }
         }
     }
-    score.cartesAnimal = 0;
+    score.cartesAnimal = calculerScoreCartesAnimal();
 
     return score;
 }
@@ -546,7 +561,18 @@ ResultatSolo CalculateurScore::calculerResultatSolo() const {
     }
 
 
-    resultat.etoilesNature = 0;
+    if (!avecCarteEsprit_) {
+        resultat.etoilesNature = 2;
+    }
+    else if (!carteEsprit_.estCompletee()) {
+        resultat.etoilesNature = 2;
+    }
+    else if (carteEsprit_.ptsParGroupe()) {
+        resultat.etoilesNature = 1;
+    }
+    else {
+        resultat.etoilesNature = 0;
+    }
 
     resultat.etoilesTotales =
         resultat.etoilesScore +
