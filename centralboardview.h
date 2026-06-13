@@ -11,6 +11,9 @@ public:
     CentralBoardView(QWidget* parent = nullptr);
     void setPlateauCentral(const PlateauCentral& plateau);
 
+protected:
+    void resizeEvent(QResizeEvent* event) override;
+
 signals:
     void groupClicked(int index);
 

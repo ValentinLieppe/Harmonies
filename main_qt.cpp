@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QFile>
 #include <QCoreApplication>
+#include <QIcon>
 #include <fstream>
 #include <unordered_set>
 #include "mainwindow.h"
@@ -141,6 +142,17 @@ bool setupGame(int& loadedPlayerIdx) {
     
     jeu.getPiocheAnimaux().initialiserJSON(data["cartes"]);
     
+    // Load Spirit Cards
+    QString spiritDataPath = QCoreApplication::applicationDirPath() + "/data/cartes_esprit.json";
+    if (!QFile::exists(spiritDataPath)) spiritDataPath = QDir::currentPath() + "/data/cartes_esprit.json";
+    
+    if (QFile::exists(spiritDataPath)) {
+        std::ifstream spiritFile(spiritDataPath.toStdString());
+        json spiritData;
+        spiritFile >> spiritData;
+        jeu.initialiserEsprits(spiritData["cartes"]);
+    }
+    
     int nbGroupes = (nbJoueurs == 1) ? 3 : 5;
     jeu.setModeSolo(nbJoueurs == 1);
     
@@ -157,6 +169,21 @@ bool setupGame(int& loadedPlayerIdx) {
 int main(int argc, char *argv[]) {
     QApplication a(argc, argv);
     a.setWindowIcon(QIcon("Resources/icons/app.icns"));
+
+    // Global Dark Mode Stylesheet
+    a.setStyleSheet(
+        "QWidget { background-color: #121212; color: #E0E0E0; } "
+        "QMainWindow, QDialog { background-color: #121212; } "
+        "QScrollArea, QScrollArea QWidget { background-color: #121212; border: none; } "
+        "QLabel { color: #E0E0E0; } "
+        "QPushButton { background-color: #333; color: #E0E0E0; border: 1px solid #555; padding: 5px; border-radius: 4px; } "
+        "QPushButton:hover { background-color: #444; border-color: #FBC02D; } "
+        "QPushButton:disabled { background-color: #222; color: #666; } "
+        "QTableWidget { background-color: #1E1E1E; color: #E0E0E0; gridline-color: #333; border: 1px solid #333; } "
+        "QHeaderView::section { background-color: #252525; color: #E0E0E0; border: 1px solid #333; padding: 4px; } "
+        "QInputDialog, QMessageBox { background-color: #1E1E1E; } "
+        "QLineEdit { background-color: #252525; color: #E0E0E0; border: 1px solid #555; padding: 3px; } "
+    );
     
     int loadedPlayerIdx = 0;
     if (!setupGame(loadedPlayerIdx)) {

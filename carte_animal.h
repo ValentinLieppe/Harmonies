@@ -69,7 +69,10 @@ public:
     
     explicit CarteEsprit(const std::string& nom, int nbCubes, const std::vector<size_t>& pts, const Motif& m, Couleur c, bool groupe)
         : Carte(nom, nbCubes, pts, m), couleurPts_(c), ptsParGroupe_(groupe) {}
-    CubeEsprit getCube() {return cube_;}
+
+    explicit CarteEsprit(const json& data);
+
+    CubeEsprit& getCube() {return cube_;}
     Couleur getCouleurPoints() {return couleurPts_; }
     bool ptsParGroupe() {return ptsParGroupe_; }
     void initialiserCube() {}

@@ -52,9 +52,11 @@ private:
     QPushButton* quitButton;
     
     int currentPlayerIdx = 0;
+    char plateauFace = 'A';
     enum Phase { SELECT_GROUP, PLACE_JETONS, TAKE_CARD, PLACE_CUBE } phase;
     std::vector<Jeton> jetonsToPlace;
     bool cardTakenThisTurn = false;
+    std::set<int> spiritChosen_;
     
     void updateUI();
     void triggerUIUpdate();

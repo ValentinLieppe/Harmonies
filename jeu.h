@@ -19,6 +19,8 @@ private:
     Sac& sac_;                          // référence au sac de jetons    
     PiocheAnimal& piocheAnimaux_;       // référence à la pioche de cartes animal
     std::vector<CarteAnimal> cartesAnimauxVisibles_;
+    std::vector<CarteEsprit> piocheEsprits_;
+    std::map<int, std::vector<CarteEsprit>> spiritChoices_;
     bool modeSolo_ = false;
     char typePlateauPersonnel_;
 
@@ -78,6 +80,9 @@ public:
     bool estModeSolo() const { return modeSolo_; }
 
     void setModeSolo(bool mode) { modeSolo_ = mode; }
+
+    void initialiserEsprits(const json& data);
+    std::vector<CarteEsprit>& getSpiritChoice(int playerIdx) { return spiritChoices_[playerIdx]; }
 
     void gererFinTourSolo(bool carteAnimalPrise);
 };

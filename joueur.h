@@ -5,6 +5,7 @@
 #include "plateau_personnel.h"
 #include <algorithm>
 #include "carte_animal.h"
+#include <optional>
 
 class Joueur {
 private:
@@ -12,28 +13,38 @@ private:
     PlateauPersonnel plateau_;
     std::vector<CarteAnimal> cartesAnimauxActives_;
     std::vector<CarteAnimal> cartesAnimauxCompletees_;
+    std::optional<CarteEsprit> spiritCard_;
 public:
-    Joueur(const std::string& nom, const PlateauPersonnel& plateau) : nom_(nom), plateau_(plateau), cartesAnimauxActives_(), cartesAnimauxCompletees_() {}
+    Joueur(const std::string& nom, const PlateauPersonnel& plateau) 
+        : nom_(nom), plateau_(plateau), cartesAnimauxActives_(), cartesAnimauxCompletees_(), spiritCard_(std::nullopt) {}
 
     const std::string& getNom() const;
     PlateauPersonnel& getPlateau() {return plateau_;}
     const PlateauPersonnel& getPlateau() const { return plateau_; }
     
     void ajouterCarteActive(const CarteAnimal& carte) {
-
-        if (cartesAnimauxActives_.size() >= 4) {
-            throw std::runtime_error(
-                "Maximum de 4 cartes actives atteint"
-            );
+        if (!peutPrendreCarte()) {
+            throw std::runtime_error("Maximum de 4 cartes actives atteint");
         }
-
         cartesAnimauxActives_.push_back(carte);
     }
-    
-    
+
+    void setSpiritCard(const CarteEsprit& carte) {
+        if (!peutPrendreCarte()) {
+             throw std::runtime_error("Maximum de 4 cartes actives atteint");
+        }
+        spiritCard_ = carte;
+    }
+
+    std::optional<CarteEsprit>& getSpiritCard() { return spiritCard_; }
+    const std::optional<CarteEsprit>& getSpiritCard() const { return spiritCard_; }
     
     bool peutPrendreCarte() const {
-        return cartesAnimauxActives_.size() < 4;
+        int count = cartesAnimauxActives_.size();
+        if (spiritCard_.has_value() && !spiritCard_->estCompletee()) {
+            count++;
+        }
+        return count < 4;
     }
     
     std::vector<CarteAnimal>& getCartesActives() {

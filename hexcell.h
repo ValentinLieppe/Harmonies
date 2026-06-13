@@ -25,6 +25,7 @@ signals:
 public:
     void setTokens(const std::vector<Jeton>& jetons);
     void setHasCube(bool hasCube);
+    void updateHighlight(bool isCurrentPlayer);
 
 protected:
     void hoverEnterEvent(QGraphicsSceneHoverEvent* event) override;

@@ -25,18 +25,23 @@ static QColor getJetonColor(Couleur c) {
 
 MainWindow::MainWindow(int initialPlayerIdx, QWidget *parent)
     : QMainWindow(parent), currentPlayerIdx(initialPlayerIdx), phase(SELECT_GROUP) {
-    
+
     Jeu& jeu = Jeu::getInstance();
-    
+    if (!jeu.getJoueurs().empty()) {
+        if (jeu.getJoueurs()[0].getPlateau().getCases().size() != 31) {
+            plateauFace = 'B';
+        }
+    }
+
     QWidget* centralWidget = new QWidget(this);
     QVBoxLayout* mainLayout = new QVBoxLayout(centralWidget);
     mainLayout->setContentsMargins(10, 10, 10, 10);
     mainLayout->setSpacing(5);
-    
+
     QHBoxLayout* topBarLayout = new QHBoxLayout();
     sacStatusLabel = new QLabel(this);
     piocheStatusLabel = new QLabel(this);
-    QString labelStyle = "background-color: #E3F2FD; padding: 5px; border: 1px solid #2196F3; border-radius: 5px; font-weight: bold;";
+    QString labelStyle = "background-color: #222; padding: 5px; border: 1px solid #FBC02D; border-radius: 5px; font-weight: bold; color: #FBC02D;";
     sacStatusLabel->setStyleSheet(labelStyle);
     piocheStatusLabel->setStyleSheet(labelStyle);
     topBarLayout->addWidget(sacStatusLabel);
@@ -59,8 +64,8 @@ MainWindow::MainWindow(int initialPlayerIdx, QWidget *parent)
         playerLabels.push_back(pLabel);
         
         BoardView* bv = new BoardView(this);
-        bv->setPlateau(joueur.getPlateau());
-        bv->setFixedSize(220, 220);
+        bv->setPlateau(joueur.getPlateau(), i == (size_t)currentPlayerIdx);
+        bv->setFixedSize(260, 260); // Increased size for Face B
         connect(bv, &BoardView::cellClicked, this, &MainWindow::onCellSelected);
         
         QHBoxLayout* pTokens = new QHBoxLayout();
@@ -86,7 +91,9 @@ MainWindow::MainWindow(int initialPlayerIdx, QWidget *parent)
     QScrollArea* scrollArea = new QScrollArea(this);
     scrollArea->setWidget(playersContainer);
     scrollArea->setWidgetResizable(true);
-    scrollArea->setFixedHeight(480);
+    scrollArea->setFixedHeight(500); // Slightly more height
+    scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     mainLayout->addWidget(scrollArea);
     
     QHBoxLayout* bottomAreaLayout = new QHBoxLayout();
@@ -98,8 +105,8 @@ MainWindow::MainWindow(int initialPlayerIdx, QWidget *parent)
     centralStuffLayout->addWidget(centralLabel);
     
     centralBoardView = new CentralBoardView(this);
+    centralBoardView->setFixedSize(240, 240); 
     centralBoardView->setPlateauCentral(jeu.getPlateauCentral());
-    centralBoardView->setFixedSize(220, 220); 
     connect(centralBoardView, &CentralBoardView::groupClicked, this, &MainWindow::onGroupSelected);
     centralStuffLayout->addWidget(centralBoardView);
     bottomAreaLayout->addLayout(centralStuffLayout);
@@ -111,35 +118,44 @@ MainWindow::MainWindow(int initialPlayerIdx, QWidget *parent)
     visibleCardsSection->addWidget(visibleCardsLabel);
     
     visibleCardsWidget = new QWidget(this);
+    visibleCardsWidget->setFixedWidth(600); // Just enough for 5 cards side-by-side
+    visibleCardsWidget->setStyleSheet("background-color: black; border-radius: 10px; border: 1px solid #333;");
     visibleCardsLayout = new QHBoxLayout(visibleCardsWidget);
+    visibleCardsLayout->setContentsMargins(5, 5, 5, 5);
     visibleCardsLayout->setSpacing(5);
     visibleCardsSection->addWidget(visibleCardsWidget);
-    visibleCardsSection->addStretch();
-    
-    bottomAreaLayout->addLayout(visibleCardsSection);
-    mainLayout->addLayout(bottomAreaLayout);
-    
+
+    // MOVE BUTTONS HERE (Under Pioche)
     QHBoxLayout* actionButtonsLayout = new QHBoxLayout();
+    actionButtonsLayout->setSpacing(10);
     
     cancelPlacementButton = new QPushButton("Annuler placement", this);
     cancelPlacementButton->setFixedWidth(180);
-    cancelPlacementButton->setStyleSheet("background-color: #f44336; color: white; font-weight: bold; height: 35px; border-radius: 5px;");
+    cancelPlacementButton->setStyleSheet("QPushButton { background-color: #222; color: #f44336; border: 2px solid #f44336; font-weight: bold; height: 35px; border-radius: 5px; } "
+                                         "QPushButton:hover { background-color: #311; }");
     connect(cancelPlacementButton, &QPushButton::clicked, this, &MainWindow::onCancelPlacement);
     actionButtonsLayout->addWidget(cancelPlacementButton);
     
     finishTurnButton = new QPushButton("Finir le tour", this);
     finishTurnButton->setFixedWidth(180);
-    finishTurnButton->setStyleSheet("background-color: #4CAF50; color: white; font-weight: bold; height: 35px; border-radius: 5px;");
+    finishTurnButton->setStyleSheet("QPushButton { background-color: #FBC02D; color: black; font-weight: bold; height: 35px; border-radius: 5px; } "
+                                    "QPushButton:hover { background-color: #FDD835; } "
+                                    "QPushButton:disabled { background-color: #444; color: #777; }");
     connect(finishTurnButton, &QPushButton::clicked, this, &MainWindow::onFinishTurn);
     actionButtonsLayout->addWidget(finishTurnButton);
 
     quitButton = new QPushButton("Quitter", this);
     quitButton->setFixedWidth(180);
-    quitButton->setStyleSheet("background-color: #9E9E9E; color: white; font-weight: bold; height: 35px; border-radius: 5px;");
+    quitButton->setStyleSheet("QPushButton { background-color: black; color: #f44336; border: 2px solid #f44336; font-weight: bold; height: 35px; border-radius: 5px; } "
+                               "QPushButton:hover { background-color: #211; }");
     connect(quitButton, &QPushButton::clicked, this, &MainWindow::onQuitClicked);
     actionButtonsLayout->addWidget(quitButton);
+
+    visibleCardsSection->addLayout(actionButtonsLayout);
+    visibleCardsSection->addStretch();
     
-    mainLayout->addLayout(actionButtonsLayout);
+    bottomAreaLayout->addLayout(visibleCardsSection);
+    mainLayout->addLayout(bottomAreaLayout);
     
     setCentralWidget(centralWidget);
     resize(1200, 950);
@@ -152,6 +168,35 @@ void MainWindow::triggerUIUpdate() {
 
 void MainWindow::updateUI() {
     Jeu& jeu = Jeu::getInstance();
+    
+    // Check for Spirit card selection (first turn)
+    if (spiritChosen_.find(currentPlayerIdx) == spiritChosen_.end()) {
+        auto& choices = jeu.getSpiritChoice(currentPlayerIdx);
+        if (!choices.empty()) {
+            QDialog dialog(this);
+            dialog.setWindowTitle("Choix de la Carte Esprit");
+            dialog.setStyleSheet("background-color: #121212; color: white;");
+            QVBoxLayout* layout = new QVBoxLayout(&dialog);
+            QLabel* label = new QLabel("Choisissez votre Esprit de la Nature :", &dialog);
+            label->setStyleSheet("font-weight: bold; font-size: 14px; margin-bottom: 10px; color: #FBC02D;");
+            layout->addWidget(label);
+            
+            QHBoxLayout* cardsLayout = new QHBoxLayout();
+            for (int i = 0; i < (int)choices.size(); ++i) {
+                AnimalCardWidget* acw = new AnimalCardWidget(choices[i], &dialog);
+                acw->setClickable(true);
+                connect(acw, &AnimalCardWidget::clicked, [&dialog, &choices, i, this]() {
+                    Jeu::getInstance().getJoueurs()[currentPlayerIdx].setSpiritCard(choices[i]);
+                    dialog.accept();
+                });
+                cardsLayout->addWidget(acw);
+            }
+            layout->addLayout(cardsLayout);
+            dialog.exec();
+            spiritChosen_.insert(currentPlayerIdx);
+        }
+    }
+
     sacStatusLabel->setText(QString("Sac : %1 jetons").arg(jeu.getSac().getJetons().size()));
     piocheStatusLabel->setText(QString("Pioche : %1 cartes").arg(jeu.getPiocheAnimaux().getCartes().size()));
     
@@ -160,14 +205,14 @@ void MainWindow::updateUI() {
         if (i == (size_t)currentPlayerIdx) {
             f.setBold(true);
             f.setPointSize(13);
-            playerLabels[i]->setStyleSheet("color: #007AFF; border: 2px solid #007AFF; padding: 2px; border-radius: 5px; background-color: #E3F2FD;");
+            playerLabels[i]->setStyleSheet("color: #FBC02D; border: 2px solid #FBC02D; padding: 5px; border-radius: 8px; background-color: #222;");
         } else {
             f.setBold(false);
             f.setPointSize(11);
-            playerLabels[i]->setStyleSheet("color: black; border: none; background: transparent;");
+            playerLabels[i]->setStyleSheet("color: #AAA; border: 1px solid #333; padding: 5px; border-radius: 8px; background-color: transparent;");
         }
         playerLabels[i]->setFont(f);
-        playerViews[i]->setPlateau(jeu.getJoueurs()[i].getPlateau());
+        playerViews[i]->setPlateau(jeu.getJoueurs()[i].getPlateau(), i == (size_t)currentPlayerIdx);
     }
     
     centralBoardView->setPlateauCentral(jeu.getPlateauCentral());
@@ -220,21 +265,33 @@ void MainWindow::updatePlayerCardsUI() {
             delete item;
         }
         
-        const auto& activeCards = jeu.getJoueurs()[i].getCartesActives();
+        Joueur& joueur = jeu.getJoueurs()[i];
+        
+        // 1. Animal Cards
+        const auto& activeCards = joueur.getCartesActives();
         for (size_t j = 0; j < activeCards.size(); ++j) {
             AnimalCardWidget* acw = new AnimalCardWidget(activeCards[j], this);
-            // Removed fixed size to let it show correctly without clipping
-            
-            // Only allow cube interaction during TAKE_CARD phase
             if (i == (size_t)currentPlayerIdx && phase == TAKE_CARD) {
                 connect(acw, &AnimalCardWidget::cubeClicked, [this, j]() {
-                    selectedCardIdxForCube = j;
+                    selectedCardIdxForCube = (int)j;
                     phase = PLACE_CUBE;
                     updateUI();
                 });
             }
-            
             playerCardLayouts[i]->addWidget(acw);
+        }
+
+        // 2. Spirit Card
+        if (joueur.getSpiritCard().has_value()) {
+            AnimalCardWidget* scw = new AnimalCardWidget(joueur.getSpiritCard().value(), this);
+            if (i == (size_t)currentPlayerIdx && phase == TAKE_CARD) {
+                connect(scw, &AnimalCardWidget::cubeClicked, [this]() {
+                    selectedCardIdxForCube = 999; // Flag for Spirit
+                    phase = PLACE_CUBE;
+                    updateUI();
+                });
+            }
+            playerCardLayouts[i]->addWidget(scw);
         }
     }
 }
@@ -315,6 +372,29 @@ void MainWindow::onCellSelected(int q, int r, int s) {
             QMessageBox::warning(this, "Placement impossible", "Vous ne pouvez pas placer ce jeton ici selon les règles du jeu.");
         }
     } else if (phase == PLACE_CUBE && selectedCardIdxForCube != -1) {
+        if (selectedCardIdxForCube == 999) {
+            // Handle Spirit Card
+            if (!currentJoueur.getSpiritCard().has_value()) return;
+            CarteEsprit& carte = currentJoueur.getSpiritCard().value();
+            CubeEsprit& cube = carte.getCube();
+            Hex pos(q, r, s);
+            
+            if (targetCase->contientCube()) {
+                QMessageBox::warning(this, "Erreur", "Un cube est déjà présent.");
+            } else if (cube.motifRespecteOrientation(plateau, pos)) {
+                cube.setEmplacement(pos);
+                targetCase->poserCube();
+                QMessageBox::information(this, "Esprit placé", "Votre Esprit de la Nature a rejoint votre plateau !");
+                phase = TAKE_CARD;
+                selectedCardIdxForCube = -1;
+                triggerUIUpdate();
+            } else {
+                QMessageBox::warning(this, "Erreur", "Le motif de l'Esprit n'est pas respecté.");
+            }
+            return;
+        }
+
+        // Regular Animal Cards
         CarteAnimal& carte = currentJoueur.getCartesActives()[selectedCardIdxForCube];
         auto& cubes = carte.getCubes();
         

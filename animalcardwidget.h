@@ -10,6 +10,7 @@ class AnimalCardWidget : public QFrame {
     Q_OBJECT
 public:
     explicit AnimalCardWidget(const CarteAnimal& carte, QWidget* parent = nullptr);
+    explicit AnimalCardWidget(const CarteEsprit& carte, QWidget* parent = nullptr);
     void setClickable(bool clickable);
 
 signals:
@@ -24,6 +25,7 @@ protected:
 
 private:
     bool isClickable = false;
+    bool isSpirit = false;
     QString fullImagePath;
     QString animalName;
 };

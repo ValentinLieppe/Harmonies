@@ -9,105 +9,124 @@
 #include <QDialog>
 
 AnimalCardWidget::AnimalCardWidget(const CarteAnimal& carte, QWidget* parent)
-    : QFrame(parent), animalName(QString::fromStdString(carte.getNom())) {
+    : QFrame(parent), animalName(QString::fromStdString(carte.getNom())), isSpirit(false) {
     setFrameStyle(QFrame::NoFrame);
-    setMinimumSize(80, 130);
-    
-    // Force absolute transparency and no border for the outer frame
+    setMinimumSize(90, 140);
     setStyleSheet("AnimalCardWidget { background: transparent; border: none; }");
 
-    QVBoxLayout* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(2);
+    QVBoxLayout* mainLayout = new QVBoxLayout(this);
+    mainLayout->setContentsMargins(0, 0, 0, 0);
+    mainLayout->setSpacing(3);
     
-    // Image Loading
     QStringList potentialPaths;
     potentialPaths << QCoreApplication::applicationDirPath() + "/Cartes_Harmonies/" + animalName + ".png";
-    potentialPaths << QCoreApplication::applicationDirPath() + "/../Resources/Cartes_Harmonies/" + animalName + ".png";
     potentialPaths << QDir::currentPath() + "/Cartes_Harmonies/" + animalName + ".png";
-    potentialPaths << "/Users/valentin/LO21/Cartes_Harmonies/" + animalName + ".png";
-
-    for (const QString& path : potentialPaths) {
-        if (QFile::exists(path)) { fullImagePath = path; break; }
-    }
+    for (const QString& path : potentialPaths) { if (QFile::exists(path)) { fullImagePath = path; break; } }
 
     if (!fullImagePath.isEmpty() && !QPixmap(fullImagePath).isNull()) {
         QLabel* imgLabel = new QLabel(this);
-        QPixmap pix(fullImagePath);
-        imgLabel->setPixmap(pix.scaled(100, 140, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-        
-        // Border radius directly on the image label
-        imgLabel->setStyleSheet("border-radius: 10px; border: 1px solid #DDD; background-color: white;");
+        imgLabel->setPixmap(QPixmap(fullImagePath).scaled(85, 110, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        imgLabel->setStyleSheet("border-radius: 8px; border: 1px solid #333; background-color: black;");
         imgLabel->setAlignment(Qt::AlignCenter);
-        
-        // Zoom Button - Back to Bottom-Right
-        QPushButton* zoomBtn = new QPushButton("🔍", imgLabel);
-        zoomBtn->setFixedSize(22, 22);
-        zoomBtn->setStyleSheet("QPushButton { "
-                               "background-color: rgba(255, 255, 255, 180); "
-                               "border: 1px solid #CCC; "
-                               "border-radius: 11px; "
-                               "font-size: 11px; "
-                               "} "
-                               "QPushButton:hover { background-color: white; }");
-        zoomBtn->setCursor(Qt::PointingHandCursor);
-        connect(zoomBtn, &QPushButton::clicked, this, &AnimalCardWidget::onZoomClicked);
-        
-        // Positioned at bottom-right
-        zoomBtn->move(110, 115); 
-
-        layout->addWidget(imgLabel);
+        mainLayout->addWidget(imgLabel);
     } else {
         QLabel* nameLabel = new QLabel(animalName, this);
         nameLabel->setWordWrap(true);
         nameLabel->setAlignment(Qt::AlignCenter);
         nameLabel->setFont(QFont("Arial", 8, QFont::Bold));
-        layout->addWidget(nameLabel);
+        nameLabel->setStyleSheet("background-color: black; border: 1px solid #333; border-radius: 8px; min-height: 80px; color: #E0E0E0;");
+        mainLayout->addWidget(nameLabel);
     }
 
-    // Cubes Area
-    QWidget* cubesWidget = new QWidget(this);
-    cubesWidget->setStyleSheet("background: transparent; border: none;");
-    QHBoxLayout* cubesLayout = new QHBoxLayout(cubesWidget);
-    cubesLayout->setContentsMargins(0, 0, 0, 0);
-    cubesLayout->setSpacing(3);
-    cubesLayout->setAlignment(Qt::AlignCenter);
+    QWidget* bottomContainer = new QWidget(this);
+    QHBoxLayout* bottomLayout = new QHBoxLayout(bottomContainer);
+    bottomLayout->setContentsMargins(2, 0, 2, 0);
+    bottomLayout->setSpacing(3);
     
     int remainingCubes = (int)(carte.getNbCubes() - carte.nbCubesPoses());
     for (int i = 0; i < remainingCubes; ++i) {
         QPushButton* cubeBtn = new QPushButton(this);
         cubeBtn->setFixedSize(12, 12);
-        cubeBtn->setStyleSheet("QPushButton { "
-                                "background-color: #E67E22; "
-                                "border: 1px solid #D35400; "
-                                "border-radius: 2px; "
-                                "}");
+        cubeBtn->setStyleSheet("QPushButton { background-color: #E67E22; border: 1px solid #D35400; border-radius: 2px; }");
         cubeBtn->setCursor(Qt::PointingHandCursor);
         connect(cubeBtn, &QPushButton::clicked, this, &AnimalCardWidget::cubeClicked);
-        cubesLayout->addWidget(cubeBtn);
+        bottomLayout->addWidget(cubeBtn);
     }
     
-    layout->addWidget(cubesWidget);
+    QPushButton* zoomBtn = new QPushButton("🔍", this);
+    zoomBtn->setFixedSize(20, 20);
+    zoomBtn->setStyleSheet("QPushButton { background-color: #222; color: #AAA; border: 1px solid #444; border-radius: 10px; font-size: 9px; } QPushButton:hover { background-color: #333; border-color: #FBC02D; color: white; }");
+    zoomBtn->setCursor(Qt::PointingHandCursor);
+    connect(zoomBtn, &QPushButton::clicked, this, &AnimalCardWidget::onZoomClicked);
+    bottomLayout->addWidget(zoomBtn);
+    mainLayout->addWidget(bottomContainer);
+}
+
+AnimalCardWidget::AnimalCardWidget(const CarteEsprit& carte, QWidget* parent)
+    : QFrame(parent), animalName(QString::fromStdString(carte.getNom())), isSpirit(true) {
+    setFrameStyle(QFrame::NoFrame);
+    setMinimumSize(90, 140);
+    setStyleSheet("AnimalCardWidget { background: transparent; border: none; }");
+
+    QVBoxLayout* mainLayout = new QVBoxLayout(this);
+    mainLayout->setContentsMargins(0, 0, 0, 0);
+    mainLayout->setSpacing(3);
+    
+    QStringList potentialPaths;
+    potentialPaths << QCoreApplication::applicationDirPath() + "/Cartes_Harmonies/" + animalName + ".png";
+    potentialPaths << QDir::currentPath() + "/Cartes_Harmonies/" + animalName + ".png";
+    for (const QString& path : potentialPaths) { if (QFile::exists(path)) { fullImagePath = path; break; } }
+
+    if (!fullImagePath.isEmpty() && !QPixmap(fullImagePath).isNull()) {
+        QLabel* imgLabel = new QLabel(this);
+        imgLabel->setPixmap(QPixmap(fullImagePath).scaled(85, 110, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        imgLabel->setStyleSheet("border-radius: 8px; border: 1px solid #AAA; background-color: black;");
+        imgLabel->setAlignment(Qt::AlignCenter);
+        mainLayout->addWidget(imgLabel);
+    } else {
+        QLabel* nameLabel = new QLabel(animalName, this);
+        nameLabel->setWordWrap(true);
+        nameLabel->setAlignment(Qt::AlignCenter);
+        nameLabel->setFont(QFont("Arial", 8, QFont::Bold));
+        nameLabel->setStyleSheet("background-color: black; border: 1px solid #AAA; border-radius: 8px; min-height: 80px; color: white;");
+        mainLayout->addWidget(nameLabel);
+    }
+
+    QWidget* bottomContainer = new QWidget(this);
+    QHBoxLayout* bottomLayout = new QHBoxLayout(bottomContainer);
+    bottomLayout->setContentsMargins(2, 0, 2, 0);
+    bottomLayout->setSpacing(3);
+    
+    if (!carte.estCompletee()) {
+        QPushButton* cubeBtn = new QPushButton(this);
+        cubeBtn->setFixedSize(12, 12);
+        cubeBtn->setStyleSheet("QPushButton { background-color: white; border: 1px solid #CCC; border-radius: 2px; }");
+        cubeBtn->setCursor(Qt::PointingHandCursor);
+        connect(cubeBtn, &QPushButton::clicked, this, &AnimalCardWidget::cubeClicked);
+        bottomLayout->addWidget(cubeBtn);
+    }
+    
+    QPushButton* zoomBtn = new QPushButton("🔍", this);
+    zoomBtn->setFixedSize(20, 20);
+    zoomBtn->setStyleSheet("QPushButton { background-color: #222; color: #AAA; border: 1px solid #444; border-radius: 10px; font-size: 9px; } QPushButton:hover { background-color: #333; border-color: #FBC02D; color: white; }");
+    zoomBtn->setCursor(Qt::PointingHandCursor);
+    connect(zoomBtn, &QPushButton::clicked, this, &AnimalCardWidget::onZoomClicked);
+    bottomLayout->addWidget(zoomBtn);
+    mainLayout->addWidget(bottomContainer);
 }
 
 void AnimalCardWidget::onZoomClicked() {
     if (fullImagePath.isEmpty()) return;
-    
     QDialog* zoomDialog = new QDialog(this);
     zoomDialog->setWindowTitle("Aperçu - " + animalName);
     QVBoxLayout* layout = new QVBoxLayout(zoomDialog);
-    
     QLabel* largeImg = new QLabel(zoomDialog);
     QPixmap pix(fullImagePath);
-    if (!pix.isNull()) {
-        largeImg->setPixmap(pix.scaled(600, 800, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-    }
+    if (!pix.isNull()) { largeImg->setPixmap(pix.scaled(600, 800, Qt::KeepAspectRatio, Qt::SmoothTransformation)); }
     layout->addWidget(largeImg);
-    
     QPushButton* closeBtn = new QPushButton("Fermer", zoomDialog);
     connect(closeBtn, &QPushButton::clicked, zoomDialog, &QDialog::accept);
     layout->addWidget(closeBtn);
-    
     zoomDialog->exec();
     zoomDialog->deleteLater();
 }
@@ -116,17 +135,16 @@ void AnimalCardWidget::setClickable(bool clickable) {
     isClickable = clickable;
     if (isClickable) {
         setCursor(Qt::PointingHandCursor);
-        // Highlight the image container
         for (auto child : findChildren<QLabel*>()) {
-            if (!child->pixmap().isNull()) {
-                child->setStyleSheet("border-radius: 10px; border: 2px solid #3498DB; background-color: #F0F7FF;");
+            if (!child->pixmap().isNull() || child->text() == animalName) {
+                child->setStyleSheet("border-radius: 8px; border: 2px solid #FBC02D; background-color: #222;");
             }
         }
     } else {
         setCursor(Qt::ArrowCursor);
         for (auto child : findChildren<QLabel*>()) {
-            if (!child->pixmap().isNull()) {
-                child->setStyleSheet("border-radius: 10px; border: 1px solid #EEE; background-color: #F9F9F9;");
+            if (!child->pixmap().isNull() || child->text() == animalName) {
+                child->setStyleSheet("border-radius: 8px; border: 1px solid #333; background-color: black;");
             }
         }
     }

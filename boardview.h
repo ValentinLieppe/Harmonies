@@ -9,14 +9,14 @@ class BoardView : public QGraphicsView {
     Q_OBJECT
 public:
     BoardView(QWidget* parent = nullptr);
-    void setPlateau(const PlateauPersonnel& plateau);
+    void setPlateau(const PlateauPersonnel& plateau, bool isCurrentPlayer = false);
 
 signals:
     void cellClicked(int q, int r, int s);
 
 private:
     QGraphicsScene* scene;
-    qreal cellSize = 20.0;
+    qreal cellSize = 17.5; // Slightly reduced to fit better
 };
 
 #endif // BOARDVIEW_H

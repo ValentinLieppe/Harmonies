@@ -11,7 +11,7 @@ ScoreSheetWindow::ScoreSheetWindow(const std::vector<Joueur>& joueurs, FacePlate
     : QDialog(parent) {
     setWindowTitle("Résultats de la partie");
     setupUI(joueurs, face);
-    resize(800, 500);
+    resize(850, 550);
 }
 
 void ScoreSheetWindow::setupUI(const std::vector<Joueur>& joueurs, FacePlateau face) {
@@ -21,13 +21,13 @@ void ScoreSheetWindow::setupUI(const std::vector<Joueur>& joueurs, FacePlateau f
 
     QLabel* titleLabel = new QLabel("Tableau des Scores", this);
     titleLabel->setAlignment(Qt::AlignCenter);
-    titleLabel->setStyleSheet("font-size: 24px; font-weight: bold; color: #2C3E50;");
+    titleLabel->setStyleSheet("font-size: 24px; font-weight: bold; color: #FBC02D;");
     mainLayout->addWidget(titleLabel);
 
     QTableWidget* table = new QTableWidget(this);
     int nbJoueurs = joueurs.size();
     table->setColumnCount(nbJoueurs);
-    table->setRowCount(8);
+    table->setRowCount(9); // Arbres, Montagnes, Champs, Batiments, Riv/Ile, Animal, Esprit, TOTAL, Rang
 
     QStringList playerNames;
     for (const auto& j : joueurs) playerNames << QString::fromStdString(j.getNom());
@@ -36,7 +36,7 @@ void ScoreSheetWindow::setupUI(const std::vector<Joueur>& joueurs, FacePlateau f
     QStringList categories = {
         "Arbres", "Montagnes", "Champs", "Bâtiments", 
         (face == FacePlateau::A ? "Rivière (Face A)" : "Îles (Face B)"),
-        "Cartes Animal", "TOTAL", "Classement"
+        "Cartes Animal", "Esprit de la Nature", "TOTAL", "Classement"
     };
     table->setVerticalHeaderLabels(categories);
     table->verticalHeader()->setSectionResizeMode(QHeaderView::Stretch);
@@ -58,7 +58,7 @@ void ScoreSheetWindow::setupUI(const std::vector<Joueur>& joueurs, FacePlateau f
         const auto& completed = joueur.getCartesCompletees();
         allCards.insert(allCards.end(), completed.begin(), completed.end());
         
-        CalculateurScore calc(joueur.getPlateau(), allCards, face);
+        CalculateurScore calc(joueur.getPlateau(), allCards, face, joueur.getSpiritCard());
         Score score = calc.calculerScoreTotal();
         
         table->setItem(0, i, new QTableWidgetItem(QString::number(score.arbres)));
@@ -70,11 +70,12 @@ void ScoreSheetWindow::setupUI(const std::vector<Joueur>& joueurs, FacePlateau f
         table->setItem(4, i, new QTableWidgetItem(QString::number(rivIleScore)));
         
         table->setItem(5, i, new QTableWidgetItem(QString::number(score.cartesAnimal)));
+        table->setItem(6, i, new QTableWidgetItem(QString::number(score.carteEsprit)));
         
         QTableWidgetItem* totalItem = new QTableWidgetItem(QString::number(score.total()));
         totalItem->setFont(QFont("Arial", 12, QFont::Bold));
         totalItem->setTextAlignment(Qt::AlignCenter);
-        table->setItem(6, i, totalItem);
+        table->setItem(7, i, totalItem);
 
         results.push_back({joueur.getNom(), score.total(), i});
     }
@@ -86,11 +87,11 @@ void ScoreSheetWindow::setupUI(const std::vector<Joueur>& joueurs, FacePlateau f
 
     for (int rank = 0; rank < (int)results.size(); ++rank) {
         int playerIdx = results[rank].index;
-        QString rankText = (rank == 0) ? "Gagnant" : QString("%1ème").arg(rank + 1);
+        QString rankText = (rank == 0) ? "🥇 Gagnant" : QString("%1ème").arg(rank + 1);
         QTableWidgetItem* rankItem = new QTableWidgetItem(rankText);
         rankItem->setTextAlignment(Qt::AlignCenter);
-        if (rank == 0) rankItem->setBackground(QColor(255, 215, 0, 100)); // Gold background
-        table->setItem(7, playerIdx, rankItem);
+        if (rank == 0) rankItem->setBackground(QColor(251, 192, 45, 100)); // Gold background
+        table->setItem(8, playerIdx, rankItem);
     }
 
     mainLayout->addWidget(table);
@@ -101,16 +102,16 @@ void ScoreSheetWindow::setupUI(const std::vector<Joueur>& joueurs, FacePlateau f
         if (results.size() > 1 && results[0].total == results[1].total) {
             winnerLabel->setText("C'est une égalité ! Bravo à tous !");
         } else {
-            winnerLabel->setText(QString("Félicitations à %1 qui gagne la partie !")
+            winnerLabel->setText(QString("🎉 Félicitations à %1 qui gagne la partie ! 🎉")
                                 .arg(QString::fromStdString(results[0].name)));
         }
-        winnerLabel->setStyleSheet("font-size: 20px; font-weight: bold; color: #E67E22; margin-top: 10px;");
+        winnerLabel->setStyleSheet("font-size: 20px; font-weight: bold; color: #FBC02D; margin-top: 10px;");
         mainLayout->addWidget(winnerLabel);
     }
 
     QPushButton* closeButton = new QPushButton("Fermer", this);
     closeButton->setFixedWidth(120);
-    closeButton->setStyleSheet("height: 40px; background-color: #3498DB; color: white; border-radius: 5px; font-weight: bold;");
+    closeButton->setStyleSheet("height: 40px; background-color: #FBC02D; color: black; border-radius: 5px; font-weight: bold;");
     connect(closeButton, &QPushButton::clicked, this, &QDialog::accept);
     
     QHBoxLayout* btnLayout = new QHBoxLayout();

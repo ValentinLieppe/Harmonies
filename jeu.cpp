@@ -63,6 +63,27 @@ size_t Jeu::getNombreJoueurs() const {
     return joueurs_.size();
 }
 
+void Jeu::initialiserEsprits(const json& data) {
+    piocheEsprits_.clear();
+    for (const auto& item : data) {
+        piocheEsprits_.push_back(CarteEsprit(item));
+    }
+    
+    // Mélange
+    std::random_device rd;
+    std::mt19937 g(rd());
+    std::shuffle(piocheEsprits_.begin(), piocheEsprits_.end(), g);
+    
+    // Distribution de 2 par joueur
+    spiritChoices_.clear();
+    for (size_t i = 0; i < joueurs_.size(); ++i) {
+        for (int k = 0; k < 2 && !piocheEsprits_.empty(); ++k) {
+            spiritChoices_[(int)i].push_back(piocheEsprits_.back());
+            piocheEsprits_.pop_back();
+        }
+    }
+}
+
 void Jeu::initialisationPlateauPersonnel() {
     std::string reponse;
     std::cout << "Quel plateau voulez-vous utiliser ? (A ou B) \n";

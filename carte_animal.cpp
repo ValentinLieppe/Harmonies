@@ -43,6 +43,12 @@ CarteAnimal::CarteAnimal(const json& data) : Carte(data){
         }
 }
 
+CarteEsprit::CarteEsprit(const json& data) : Carte(data) {
+    couleurPts_ = static_cast<Couleur>(data["couleurPoints"].get<int>());
+    ptsParGroupe_ = data["ptsParGroupe"].get<bool>();
+    cube_ = CubeEsprit(Hex(), getMotif());
+}
+
 std::ostream& operator<<(std::ostream& os, const Carte& ca) {
     os << ca.getNom();
     return os;
