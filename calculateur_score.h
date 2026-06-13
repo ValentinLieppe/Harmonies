@@ -49,6 +49,9 @@ private:
     std::set<Hex> ilesVisitees_;
     std::set<Hex> groupesVisites_;
 
+    bool avecCarteEsprit_;
+    int calculerScoreCartesAnimal() const;
+
     const Case* getCase(const Hex& pos) const;
 
     bool estDansPlateau(const Hex& pos) const;
@@ -80,12 +83,13 @@ private:
     int calculerEtoilesScoreSolo(int score) const;
 
 public:
-    CalculateurScore(
-        const PlateauPersonnel& plateau,
-        const std::vector<CarteAnimal>& cartesAnimaux,
-        const CarteEsprit carteEsprit,
-        FacePlateau face
-    );
+   CalculateurScore(
+    const PlateauPersonnel& plateau,
+    const std::vector<CarteAnimal>& cartesAnimaux,
+    const CarteEsprit carteEsprit,
+    FacePlateau face,
+    bool avecCarteEsprit = true
+);
 
     Score calculerScoreTotal();
 
