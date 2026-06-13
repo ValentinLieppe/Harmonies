@@ -24,8 +24,12 @@ int main() {
 
         jeu.initialisationDesJoueurs();
 
-        jeu.chargerCartesEsprit("data/cartes_esprit.json");
+    jeu.demanderUtilisationCartesEsprit();
+    
+    if (jeu.avecCartesEsprit()) {
+        jeu.chargerCartesEsprit("cartes_esprit.json");
         jeu.distribuerCartesEsprit();
+    }
 
         if (jeu.getNombreJoueurs() != 1)
             jeu.ordreJoueurs();
@@ -93,6 +97,7 @@ while (enCours) {
             ++tour;
         }
     }
+    jeu.afficherScoresFinaux();
 
     std::cout << "\nMerci d'avoir joué !\n";
     return 0;
