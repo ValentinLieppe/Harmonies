@@ -2,6 +2,8 @@
 #include <unordered_set>
 #include <fstream>
 #include "include/json.hpp"
+#include <algorithm>
+#include <random>
 
 using json = nlohmann::json;
 
@@ -64,17 +66,19 @@ size_t Jeu::getNombreJoueurs() const {
 }
 
 void Jeu::initialisationPlateauPersonnel() {
-    std::string reponse;
-    std::cout << "Quel plateau voulez-vous utiliser ? (A ou B) \n";
+    char reponse;
+    std::cout << "\nQuel plateau voulez-vous utiliser ? (A ou B) \n";
     std::cout << "Pour vos premieres parties, nous vous conseillons de prendre le plateau A. \n";
     std::cout << "Choix : ";
     std::cin >> reponse;
 
-    if (reponse.size()!=1) {
+    if (!std::cin || (reponse!='A' && reponse!='B')) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); //skip bad input
         std::cout << "Nom de plateau invalide. Veuillez choisir A ou B.\n";
         initialisationPlateauPersonnel();
     } else {
-        typePlateauPersonnel_ = reponse[0];
+        typePlateauPersonnel_ = reponse;
     }
 }
 
@@ -83,9 +87,11 @@ void Jeu::initialisationDesJoueurs() {
 
     // Demande du nombre de joueurs
     size_t nombre_joueurs_voulus = 0;
-    std::cout << "Combien de joueurs vont participer ? (min:1 | max:4) : ";
+    std::cout << "\nCombien de joueurs vont participer ? (min:1 | max:4) : ";
     std::cin >> nombre_joueurs_voulus;
-    if (nombre_joueurs_voulus < 1 || nombre_joueurs_voulus > 4) {
+    if (!std::cin && (nombre_joueurs_voulus < 1 || nombre_joueurs_voulus > 4)) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); //skip bad input
         std::cout << "Nombre de joueurs invalide. Veuillez entrer un nombre entre 1 et 4." << std::endl;
         initialisationDesJoueurs();
         return;
@@ -93,7 +99,7 @@ void Jeu::initialisationDesJoueurs() {
 
     // Demande des noms des joueurs
     std::string nom;
-    std::cout << "Je vous prie d'entrer le nom des joueurs de gauche vers la droite. (" << nombre_joueurs_voulus << " joueurs)" << std::endl;
+    std::cout << "\nJe vous prie d'entrer le nom des joueurs de gauche vers la droite. (" << nombre_joueurs_voulus << " joueurs)" << std::endl;
     joueurs_.clear();
 
     while (nombre_joueurs_voulus != 0) {
@@ -119,7 +125,7 @@ void Jeu::ordreJoueurs() {
     // cette fonction va permettre de déterminer l'ordre des joueurs en fonction de la question suivante :
     // "Qui est le dernier d'entre vous à avoir vu un beau paysage ?"
     // et reordonne le vector ordre pour avoir les joueurs dans le bon ordre de jeu
-    std::cout << "Qui est le dernier d'entre vous à avoir vu un beau paysage ? (Entrez le nom du joueur) : ";
+    std::cout << "\nQui est le dernier d'entre vous à avoir vu un beau paysage ? (Entrez le nom du joueur) : ";
     std::string nom;
     std::cin >> nom;
 
@@ -440,6 +446,10 @@ void Jeu::chargerCartesEsprit(const std::string& chemin) {
     for (const auto& carteJson : data["cartes"]) {
         cartesEsprit_.emplace_back(CarteEsprit(carteJson));
     }
+
+    std::random_device rd;
+    std::mt19937 g(rd());
+    std::shuffle(cartesEsprit_.begin(), cartesEsprit_.end(), g);
 }
 void Jeu::distribuerCartesEsprit() {
     if (cartesEsprit_.size() < joueurs_.size() * 2) {
@@ -454,15 +464,17 @@ void Jeu::distribuerCartesEsprit() {
         cartesEsprit_.pop_back();
 
         std::cout << "\n" << joueur.getNom()
-                  << ", choisissez votre carte Esprit :\n";
-
-        std::cout << "0 : " << carte1.getNom() << "\n";
-        std::cout << "1 : " << carte2.getNom() << "\n";
+                  << ", vous avez choisi deux cartes esprits dans la pioche, choisissez votre carte Esprit (0 ou 1) :\n";
 
         int choix;
         do {
             std::cout << "Choix : ";
             std::cin >> choix;
+            if (!std::cin){
+                std::cin.clear();
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); //skip bad input
+                choix=2;
+            }
         } while (choix != 0 && choix != 1);
 
         if (choix == 0) {
@@ -500,6 +512,7 @@ void Jeu::sauvegarderPartie() const {
 
     sauvegarde["joueurs"] = json::array();
     sauvegarde["typePlateauPersonnel"] = std::string(1, typePlateauPersonnel_);
+    sauvegarde["joueurCourant"] = joueurCourant_;
 
     for (const Joueur& joueur : joueurs_) {
         json joueurJson;
@@ -634,6 +647,12 @@ void Jeu::reprendrePartie() {
 
     typePlateauPersonnel_ =
         sauvegarde["typePlateauPersonnel"].get<std::string>()[0];
+    
+    if (sauvegarde.contains("joueurCourant")) {
+    joueurCourant_ = sauvegarde["joueurCourant"];
+    } else {
+        joueurCourant_ = 0;
+    }
 
     joueurs_.clear();
 
