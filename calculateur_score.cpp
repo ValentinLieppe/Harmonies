@@ -510,6 +510,7 @@ Score CalculateurScore::calculerScoreTotal() {
     return score;
 }
 
+
 int CalculateurScore::calculerEtoilesScoreSolo(int score) const {
     if (score >= 160) return 8;
     if (score >= 150) return 7;
