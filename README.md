@@ -17,7 +17,7 @@ harmonies.exe
 ```
 
 
-## Instruction de compilation sous MacOs / linux
+## Instruction de compilation sous MacOS / linux
 
 Depuis la racine du projet :
 ```
